@@ -561,9 +561,12 @@
       '<button class="btn small2" id="mSnd">SON : ' + (save.sound ? 'OUI' : 'NON') + '</button>' +
       (mode === 'game' ? '<button class="btn small2" id="mPay">TABLEAU DES GAINS</button>' : '') +
       '<button class="btn small2" id="mFull">PLEIN ÉCRAN</button>' +
+      '<button class="btn small2" id="mUpd">VÉRIFIER LES MISES À JOUR</button>' +
       '<button class="btn grey small2" id="mReset">TOUT REMETTRE À ZÉRO</button>' +
-      '<button class="btn green small2" id="mNo">CLOSE</button></div></div>');
+      '<button class="btn green small2" id="mNo">FERMER</button>' +
+      '<div style="font-size:13px;opacity:.7;margin-top:8px">Version ' + (window.__zjUpdate ? window.__zjUpdate.version : '?') + '</div></div></div>');
     $('mNo').onclick = closeModal;
+    $('mUpd').onclick = function () { if (window.__zjUpdate) window.__zjUpdate.manual(); };
     $('mSnd').onclick = function () { Snd.init(); save.sound = !save.sound; persist(); syncSound(); Snd.click(); menuModal(); };
     if ($('mPay')) $('mPay').onclick = payModal;
     $('mFull').onclick = function () {

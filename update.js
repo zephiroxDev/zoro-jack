@@ -3,7 +3,7 @@
    et remplace download/Zoro Jack.exe. Le jeu propose alors la mise a jour au demarrage. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.0.2';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
   function cmp(a, b) {
@@ -31,6 +31,18 @@
       .then(function (j) { if (j && j.version && cmp(j.version, APP_VERSION) > 0) show(j.version, j.notes); })
       .catch(function () { });
   }
-  window.__zjUpdate = { version: APP_VERSION, check: check, show: show };
+  function manual() {
+    var z = window.__zj;
+    function info(t) { z.modal('<div class="box"><h2>MISE À JOUR</h2><p>' + t + '</p><button class="btn green" id="updOk">OK</button></div>'); document.getElementById('updOk').onclick = z.closeModal; }
+    info('Vérification en cours…');
+    fetch(BASE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (cmp(j.version, APP_VERSION) > 0) show(j.version, j.notes);
+        else info('Tu as la dernière version (' + APP_VERSION + ').');
+      })
+      .catch(function (e) { info('Impossible de contacter GitHub.<br><small>' + String(e && e.message || e).replace(/[<>&]/g, '') + '</small>'); });
+  }
+  window.__zjUpdate = { version: APP_VERSION, check: check, show: show, manual: manual };
   setTimeout(check, 9000);
 })();
