@@ -141,26 +141,26 @@
     badge('bgDeal', dl ? '!' : '');
     var wl = save.wheelAt + WHEEL_COOL - now;
     $('lbWheel').classList.toggle('ready', wl <= 0);
-    $('whLbl').textContent = wl <= 0 ? 'SPIN NOW · WIN UP TO' : 'WIN UP TO';
+    $('whLbl').textContent = wl <= 0 ? 'TOURNE ET GAGNE JUSQU\'À' : 'GAGNE JUSQU\'À';
     $('whAmt').textContent = fmt(250e6);
-    $('whTime').textContent = wl <= 0 ? 'FREE SPIN READY!' : 'in ' + hms(wl);
+    $('whTime').textContent = wl <= 0 ? 'TOUR GRATUIT PRÊT !' : 'in ' + hms(wl);
     headerTick(wl);
     var sl = save.shopAt + Z.SHOP_COOL - now;
-    $('tShop').textContent = sl <= 0 ? 'FREE!' : mmss(sl);
+    $('tShop').textContent = sl <= 0 ? 'GRATUIT !' : mmss(sl);
     $('upCoins').classList.toggle('ready', sl <= 0);
     var d = new Date(), mid = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
-    $('tDaily').textContent = save.dailyLast !== Z.today() ? 'READY' : hms(mid).slice(0, 5).replace(':', 'h') + 'm';
+    $('tDaily').textContent = save.dailyLast !== Z.today() ? 'PRÊT' : hms(mid).slice(0, 5).replace(':', 'h') + 'm';
     $('upLvl').classList.toggle('ready', save.dailyLast !== Z.today());
     var dd = save.dealAt + Z.DEAL_COOL - now;
-    $('tDeal').textContent = dd <= 0 ? 'FREE' : mmss(dd);
+    $('tDeal').textContent = dd <= 0 ? 'GRATUIT' : mmss(dd);
   }
   tick(); setInterval(tick, 1000);
 
   /* en-tete du jeu : bonus quotidien ou roue, avec compte a rebours */
   function headerTick(wl) {
     var dailyReady = save.dailyLast !== Z.today();
-    $('wLbl').textContent = dailyReady ? 'DAILY BONUS' : 'WHEEL';
-    $('wTime').textContent = dailyReady ? 'READY!' : (wl <= 0 ? 'SPIN!' : hms(wl));
+    $('wLbl').textContent = dailyReady ? 'BONUS DU JOUR' : 'ROUE';
+    $('wTime').textContent = dailyReady ? 'PRÊT !' : (wl <= 0 ? 'LANCER !' : hms(wl));
     $('wheelBtn').classList.toggle('ready', dailyReady || wl <= 0);
   }
   function click(fn) { return function () { Snd.init(); Snd.click(); fn(); }; }
@@ -178,13 +178,13 @@
   function scratchModal() {
     var left = save.scratchAt + SCRATCH_COOL - Date.now();
     if (left > 0) {
-      Z.modal('<div class="box"><h2>SCRATCH CARD</h2><p>Prochaine carte dans ' + hms(left) + '</p><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+      Z.modal('<div class="box"><h2>CARTE À GRATTER</h2><p>Prochaine carte dans ' + hms(left) + '</p><button class="btn grey small2" id="mNo">CLOSE</button></div>');
       $('mNo').onclick = Z.closeModal; return;
     }
     var prizes = [10e6, 15e6, 20e6, 25e6, 40e6, 50e6, 100e6, 250e6], w = [22, 22, 18, 14, 10, 8, 4, 2], tot = 0, r, amt = prizes[0], k;
     w.forEach(function (x) { tot += x; }); r = Math.random() * tot;
     for (k = 0; k < prizes.length; k++) { r -= w[k]; if (r <= 0) { amt = prizes[k]; break; } }
-    Z.modal('<div class="box"><h2>SCRATCH CARD</h2><p>Gratte les 3 cases pour révéler ton gain !</p><div class="scratch-grid"><button class="scr">GRATTE</button><button class="scr">GRATTE</button><button class="scr">GRATTE</button></div><button class="btn green" id="mOk" disabled>COLLECT</button></div>');
+    Z.modal('<div class="box"><h2>CARTE À GRATTER</h2><p>Gratte les 3 cases pour révéler ton gain !</p><div class="scratch-grid"><button class="scr">GRATTE</button><button class="scr">GRATTE</button><button class="scr">GRATTE</button></div><button class="btn green" id="mOk" disabled>RÉCUPÉRER</button></div>');
     var opened = 0, parts = [Math.round(amt / 3), Math.round(amt / 3), amt - 2 * Math.round(amt / 3)], cells = document.querySelectorAll('.scr');
     Array.prototype.forEach.call(cells, function (c, i) {
       c.onclick = function () {
@@ -193,7 +193,7 @@
         if (opened === 3) { $('mOk').disabled = false; Snd.winSmall(); }
       };
     });
-    $('mOk').onclick = function () { if (opened < 3) return; save.scratchAt = Date.now(); Z.persist(); Z.closeModal(); tick(); Z.reward(amt, 'SCRATCH CARD'); };
+    $('mOk').onclick = function () { if (opened < 3) return; save.scratchAt = Date.now(); Z.persist(); Z.closeModal(); tick(); Z.reward(amt, 'CARTE À GRATTER'); };
   }
   $('lbScratch').onclick = click(scratchModal);
 
@@ -202,9 +202,9 @@
     function render() {
       var a = vaultAmt(), pct = a / VAULT_CAP * 100;
       Z.modal('<div class="box"><h2>VAULT</h2>' + Z.bigAmount(a) + '<div class="vault-bar"><i style="width:' + pct + '%"></i></div><p>Le coffre se remplit tout seul (1M par minute, 100M max).</p>' +
-        '<button class="btn green" id="mOk"' + (a < 1e6 ? ' disabled' : '') + '>COLLECT</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+        '<button class="btn green" id="mOk"' + (a < 1e6 ? ' disabled' : '') + '>RÉCUPÉRER</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
       $('mNo').onclick = Z.closeModal;
-      $('mOk').onclick = function () { var x = vaultAmt(); if (x < 1e6) return; save.vaultAt = Date.now(); Z.persist(); Z.closeModal(); tick(); Z.reward(x, 'VAULT'); };
+      $('mOk').onclick = function () { var x = vaultAmt(); if (x < 1e6) return; save.vaultAt = Date.now(); Z.persist(); Z.closeModal(); tick(); Z.reward(x, 'COFFRE'); };
     }
     render();
   }
@@ -215,17 +215,17 @@
     var list = save.inbox.list;
     if (!list.length) { Z.modal('<div class="box"><h2>INBOX</h2><p>Aucun message pour l\'instant. Un nouveau cadeau arrive toutes les 30 minutes !</p><button class="btn small2" id="mNo">CLOSE</button></div>'); $('mNo').onclick = Z.closeModal; return; }
     var rows = list.map(function (m, i) {
-      return '<div class="mail"><span class="mi">✉️</span><div class="mt">' + m.t + '<small>' + fmt(m.a) + '</small></div><button class="btn green" data-i="' + i + '">COLLECT</button></div>';
+      return '<div class="mail"><span class="mi">✉️</span><div class="mt">' + m.t + '<small>' + fmt(m.a) + '</small></div><button class="btn green" data-i="' + i + '">RÉCUPÉRER</button></div>';
     }).join('');
-    Z.modal('<div class="box wide"><h2>INBOX</h2><div class="inbox-list">' + rows + '</div><button class="btn" id="mAll">COLLECT ALL</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+    Z.modal('<div class="box wide"><h2>INBOX</h2><div class="inbox-list">' + rows + '</div><button class="btn" id="mAll">TOUT RÉCUPÉRER</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
     $('mNo').onclick = Z.closeModal;
     Array.prototype.forEach.call(document.querySelectorAll('.mail .btn'), function (b) {
       b.onclick = function () {
-        var m = list.splice(+b.getAttribute('data-i'), 1)[0]; Z.persist(); Z.closeModal(); tick(); Z.reward(m.a, 'INBOX');
+        var m = list.splice(+b.getAttribute('data-i'), 1)[0]; Z.persist(); Z.closeModal(); tick(); Z.reward(m.a, 'CADEAUX');
       };
     });
     $('mAll').onclick = function () {
-      var sum = 0; list.forEach(function (m) { sum += m.a; }); save.inbox.list = []; Z.persist(); Z.closeModal(); tick(); Z.reward(sum, 'INBOX');
+      var sum = 0; list.forEach(function (m) { sum += m.a; }); save.inbox.list = []; Z.persist(); Z.closeModal(); tick(); Z.reward(sum, 'CADEAUX');
     };
   }
   $('lbInbox').onclick = click(inboxModal);
@@ -237,10 +237,10 @@
   var spinning = false;
   function wheelModal() {
     var left = save.wheelAt + WHEEL_COOL - Date.now();
-    if (left > 0) { Z.modal('<div class="box"><h2>LUCKY WHEEL</h2><p>Prochain tour gratuit dans ' + hms(left) + '</p><button class="btn grey small2" id="mNo">CLOSE</button></div>'); $('mNo').onclick = Z.closeModal; return; }
+    if (left > 0) { Z.modal('<div class="box"><h2>ROUE DE LA CHANCE</h2><p>Prochain tour gratuit dans ' + hms(left) + '</p><button class="btn grey small2" id="mNo">CLOSE</button></div>'); $('mNo').onclick = Z.closeModal; return; }
     var grad = WP.map(function (v, i) { return WCOL[i % 6] + ' ' + (i * 30) + 'deg ' + ((i + 1) * 30) + 'deg'; }).join(',');
     var labels = WP.map(function (v, i) { return '<i style="transform:rotate(' + (i * 30 + 15) + 'deg)"><span>' + Z.shortM(v).replace('.0', '') + '</span></i>'; }).join('');
-    Z.modal('<div class="box"><h2>LUCKY WHEEL</h2><div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(' + grad + ')">' + labels + '</div><div class="wheel-hub"></div></div><button class="btn green" id="mSpin">SPIN!</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+    Z.modal('<div class="box"><h2>ROUE DE LA CHANCE</h2><div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(' + grad + ')">' + labels + '</div><div class="wheel-hub"></div></div><button class="btn green" id="mSpin">LANCER !</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
     $('mNo').onclick = function () { if (!spinning) Z.closeModal(); };
     $('mSpin').onclick = function () {
       if (spinning) return; spinning = true; Snd.init(); $('mSpin').disabled = true;
@@ -252,7 +252,7 @@
       var t = setInterval(function () { Snd.tick && Snd.tick(); }, 140);
       setTimeout(function () {
         clearInterval(t); spinning = false; Snd.winBig && Snd.winBig(); Z.sparkles(640, 330, 30);
-        setTimeout(function () { Z.closeModal(); tick(); Z.reward(WP[idx], 'LUCKY WHEEL'); }, 900);
+        setTimeout(function () { Z.closeModal(); tick(); Z.reward(WP[idx], 'ROUE DE LA CHANCE'); }, 900);
       }, 5400);
     };
   }

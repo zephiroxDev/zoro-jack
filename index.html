@@ -21,20 +21,20 @@
       <div class="mult" id="multBadge">x1</div>
       <div class="pill coins" id="coinsPill"><span class="coin-ico"></span><b id="balance">0</b></div>
       <div class="pill gems"><svg class="gem-svg" viewBox="0 0 40 40"><path d="M8 14 L14 6 H26 L32 14 L20 34 Z" fill="#35e07a" stroke="#0a7a3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 14 H32 M14 6 L18 14 L20 34 L22 14 L26 6 M18 14 H22" fill="none" stroke="#b8ffd4" stroke-width="1.6" stroke-linejoin="round"/></svg><b id="gems">0</b></div>
-      <div class="shopdeal"><button id="shopBtn" class="shop">SHOP</button><button id="dealBtn" class="deal">DEAL</button></div>
-      <button class="wheelbtn" id="wheelBtn"><span class="w-ic">🎡</span><span class="w-tx"><small id="wLbl">WHEEL</small><b id="wTime">--:--:--</b></span><i class="dot" id="wDot"></i></button>
+      <div class="shopdeal"><button id="shopBtn" class="shop">ACHAT</button><button id="dealBtn" class="deal">OFFRE</button></div>
+      <button class="wheelbtn" id="wheelBtn"><span class="w-ic">🎡</span><span class="w-tx"><small id="wLbl">ROUE</small><b id="wTime">--:--:--</b></span><i class="dot" id="wDot"></i></button>
       <div class="avatar" id="avatar">🙂</div>
       <div class="lvl"><span class="star">★</span><div class="xpbar"><i id="xpFill"></i><b id="lvl">1</b></div></div>
-      <button class="piggy" id="piggyBtn"><svg class="pig" viewBox="0 0 60 44"><ellipse cx="29" cy="25" rx="21" ry="16" fill="#ff8fb8" stroke="#b8326a" stroke-width="2.5"/><path d="M14 12 L18 4 L25 11 Z" fill="#ff6fa3" stroke="#b8326a" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="51" cy="24" rx="7" ry="6" fill="#ffb4d0" stroke="#b8326a" stroke-width="2.3"/><circle cx="49" cy="23.5" r="1.2" fill="#b8326a"/><circle cx="53.5" cy="23.5" r="1.2" fill="#b8326a"/><circle cx="43" cy="18" r="2.2" fill="#3a0a22"/><rect x="22" y="8" width="12" height="3.5" rx="1.7" fill="#7a1a46"/><rect x="14" y="36" width="6" height="7" rx="2" fill="#ff6fa3" stroke="#b8326a" stroke-width="2"/><rect x="34" y="36" width="6" height="7" rx="2" fill="#ff6fa3" stroke="#b8326a" stroke-width="2"/></svg><small>PIGGY BANK</small><em id="piggyAmt" class="piggy-amt"></em></button>
+      <button class="piggy" id="piggyBtn"><svg class="pig" viewBox="0 0 60 44"><ellipse cx="29" cy="25" rx="21" ry="16" fill="#ff8fb8" stroke="#b8326a" stroke-width="2.5"/><path d="M14 12 L18 4 L25 11 Z" fill="#ff6fa3" stroke="#b8326a" stroke-width="2.3" stroke-linejoin="round"/><ellipse cx="51" cy="24" rx="7" ry="6" fill="#ffb4d0" stroke="#b8326a" stroke-width="2.3"/><circle cx="49" cy="23.5" r="1.2" fill="#b8326a"/><circle cx="53.5" cy="23.5" r="1.2" fill="#b8326a"/><circle cx="43" cy="18" r="2.2" fill="#3a0a22"/><rect x="22" y="8" width="12" height="3.5" rx="1.7" fill="#7a1a46"/><rect x="14" y="36" width="6" height="7" rx="2" fill="#ff6fa3" stroke="#b8326a" stroke-width="2"/><rect x="34" y="36" width="6" height="7" rx="2" fill="#ff6fa3" stroke="#b8326a" stroke-width="2"/></svg><small>TIRELIRE</small><em id="piggyAmt" class="piggy-amt"></em></button>
       <button class="mute" id="muteBtn" title="Son">🔊</button>
       <button class="menu" id="menuBtn">☰</button>
     </div>
-    <div class="free-badge gameonly" id="freeBadge">FREE SPINS <b id="freeCount">0</b> · GAINS ×2</div>
+    <div class="free-badge gameonly" id="freeBadge">TOURS GRATUITS <b id="freeCount">0</b> · GAINS ×2</div>
 
     <!-- SALON DES JEUX -->
-    <div class="hang lobbyonly" id="multTimer" title="SUPER DEAL"><b id="tDeal">--:--</b></div>
-    <div class="hang up orange lobbyonly" id="upCoins"><i>UP!</i><b id="tShop">--</b></div>
-    <div class="hang up blue lobbyonly" id="upLvl"><i>UP!</i><b id="tDaily">--</b></div>
+    <div class="hang lobbyonly" id="multTimer" title="SUPER OFFRE"><b id="tDeal">--:--</b></div>
+    <div class="hang up orange lobbyonly" id="upCoins"><i>BONUS</i><b id="tShop">--</b></div>
+    <div class="hang up blue lobbyonly" id="upLvl"><i>BONUS</i><b id="tDaily">--</b></div>
     <div class="lobby lobbyonly" id="lobby">
       <div class="skyline" id="skyline"></div>
       <div class="lb-view" id="lbView"><div class="lb-track" id="lbTrack"></div></div>
@@ -47,21 +47,21 @@
     </div>
     <div class="lobbybar lobbyonly" id="lobbybar">
       <button class="lb-dots" id="lbDotsL">•••</button>
-      <button class="lb-ic" id="lbScratch"><span class="ico">🎟️</span><small>SCRATCH</small><i class="dot" id="bgScratch"></i></button>
-      <button class="lb-ic" id="lbVault"><span class="ico">🔐</span><small>VAULT</small><i class="dot" id="bgVault"></i></button>
-      <button class="lb-ic" id="lbInbox"><span class="ico">✉️</span><small>INBOX</small><i class="dot" id="bgInbox"></i></button>
-      <button class="lb-wheel" id="lbWheel"><div class="wh-half"></div><div class="wh-txt"><small id="whLbl">WIN UP TO</small><b id="whAmt">250,000,000</b><em id="whTime"></em></div></button>
-      <button class="lb-ic ev" id="lbDaily"><span class="ico">📅</span><small>DAILY QUEST</small><i class="dot" id="bgDaily"></i></button>
-      <button class="lb-ic ev" id="lbDeal"><span class="ico">🎁</span><small>TREASURE DEAL</small><i class="dot" id="bgDeal"></i></button>
+      <button class="lb-ic" id="lbScratch"><span class="ico">🎟️</span><small>GRATTAGE</small><i class="dot" id="bgScratch"></i></button>
+      <button class="lb-ic" id="lbVault"><span class="ico">🔐</span><small>COFFRE</small><i class="dot" id="bgVault"></i></button>
+      <button class="lb-ic" id="lbInbox"><span class="ico">✉️</span><small>CADEAUX</small><i class="dot" id="bgInbox"></i></button>
+      <button class="lb-wheel" id="lbWheel"><div class="wh-half"></div><div class="wh-txt"><small id="whLbl">GAGNE JUSQU'À</small><b id="whAmt">250,000,000</b><em id="whTime"></em></div></button>
+      <button class="lb-ic ev" id="lbDaily"><span class="ico">📅</span><small>QUÊTE DU JOUR</small><i class="dot" id="bgDaily"></i></button>
+      <button class="lb-ic ev" id="lbDeal"><span class="ico">🎁</span><small>OFFRE TRÉSOR</small><i class="dot" id="bgDeal"></i></button>
       <button class="lb-dots" id="lbDotsR">•••</button>
     </div>
 
     <!-- MISSION -->
     <div class="mission gameonly" id="mission">
       <div class="m-char">🤹</div>
-      <div class="m-lbl" id="mLbl">SPIN</div>
+      <div class="m-lbl" id="mLbl">LANCER</div>
       <div class="m-num" id="mNum">5</div>
-      <div class="m-lbl" id="mTimes">TIMES</div>
+      <div class="m-lbl" id="mTimes">FOIS</div>
       <svg class="ring" viewBox="0 0 60 60"><circle class="r-bg" cx="30" cy="30" r="24"/><circle class="r-fg" id="ringFg" cx="30" cy="30" r="24"/></svg>
       <div class="m-coin">$</div>
     </div>
@@ -82,16 +82,16 @@
 
     <!-- BARRE DU BAS -->
     <div class="bottom gameonly">
-      <button class="autobtn" id="autoBtn"><b>AUTO</b><small>SPIN</small></button>
+      <button class="autobtn" id="autoBtn"><b>AUTO</b><small>TOURS</small></button>
       <div class="betbox">
         <button class="small" id="betMinus">−</button>
-        <div class="bet-mid"><b id="betValue">500,000</b><small>TOTAL BET</small></div>
+        <div class="bet-mid"><b id="betValue">500,000</b><small>MISE TOTALE</small></div>
         <button class="small" id="betPlus">+</button>
       </div>
-      <div class="winbox" id="winBox"><b id="win">0</b><small id="winCap">win</small></div>
-      <button class="fast" id="fastBtn"><span>FAST</span><i class="sw"><u></u></i></button>
-      <button class="maxbet" id="maxBtn">MAX<br>BET</button>
-      <button class="spin" id="spin"><span id="spinTxt">SPIN</span><em class="auto-tag" id="autoTag">AUTO</em></button>
+      <div class="winbox" id="winBox"><b id="win">0</b><small id="winCap">gain</small></div>
+      <button class="fast" id="fastBtn"><span>RAPIDE</span><i class="sw"><u></u></i></button>
+      <button class="maxbet" id="maxBtn">MISE<br>MAX</button>
+      <button class="spin" id="spin"><span id="spinTxt">LANCER</span><em class="auto-tag" id="autoTag">AUTO</em></button>
     </div>
 
     <canvas id="fx" width="1280" height="720"></canvas>

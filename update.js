@@ -3,7 +3,7 @@
    et remplace download/Zoro Jack.exe. Le jeu propose alors la mise a jour au demarrage. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.2';
+  var APP_VERSION = '1.0.3';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
   function cmp(a, b) {

@@ -323,7 +323,7 @@
 
   /* ---------- Affichage ---------- */
   var balEl = $('balance'), winEl = $('win');
-  function setCap(t) { $('winCap').textContent = t || 'win'; }
+  function setCap(t) { $('winCap').textContent = t || 'gain'; }
   function showBalance(v) { balEl.textContent = fmt(v); cabField('balance', compact(v)); }
   var toastTimer = 0;
   function toast(t) {
@@ -346,7 +346,7 @@
   function setPhase(p) {
     phase = p;
     var sp = $('spin');
-    $('spinTxt').textContent = p === 'spinning' ? 'STOP' : 'SPIN';
+    $('spinTxt').textContent = p === 'spinning' ? 'STOP' : 'LANCER';
     sp.classList.toggle('stop', p === 'spinning');
     sp.classList.toggle('busy', p === 'celebrating');
     updateBet();
@@ -424,7 +424,7 @@
   }
   function updateMission() {
     var m = curMission();
-    $('mLbl').textContent = m.t === 'spin' ? 'SPIN' : 'WIN';
+    $('mLbl').textContent = m.t === 'spin' ? 'LANCER' : 'GAGNER';
     $('mNum').textContent = m.n;
     $('ringFg').style.strokeDashoffset = 150.8 * (1 - Math.min(1, save.mprog / m.n));
   }
@@ -453,7 +453,7 @@
     if (tier >= 2) save.gems += 1;
     while (save.xp >= xpNeed()) {
       save.xp -= xpNeed(); save.level++; save.gems += 1;
-      queueReward(5e6 * save.level, 'LEVEL UP ' + save.level + ' !');
+      queueReward(5e6 * save.level, 'NIVEAU SUPÉRIEUR ' + save.level + ' !');
     }
     var m = curMission();
     if (m.t === 'spin' || ev.total > 0) save.mprog++;
@@ -474,19 +474,19 @@
   function bigAmount(n) { return '<div class="big"><span class="coin-ico coin-lg"></span>' + fmt(n) + '</div>'; }
 
   function welcomeModal() {
-    modal('<div class="box"><h2>WELCOME BONUS</h2>' + bigAmount(100000000) + '<p>Bienvenue ! Voici tes jetons pour commencer.</p><button class="btn" id="mOk">COLLECT</button></div>');
-    $('mOk').onclick = function () { Snd.init(); closeModal(); save.welcome = true; save.betIdx = 2; persist(); updateBet(); reward(100000000, 'WELCOME BONUS'); };
+    modal('<div class="box"><h2>BONUS DE BIENVENUE</h2>' + bigAmount(100000000) + '<p>Bienvenue ! Voici tes jetons pour commencer.</p><button class="btn" id="mOk">RÉCUPÉRER</button></div>');
+    $('mOk').onclick = function () { Snd.init(); closeModal(); save.welcome = true; save.betIdx = 2; persist(); updateBet(); reward(100000000, 'BONUS DE BIENVENUE'); };
   }
   function brokeModal() {
-    modal('<div class="box"><h2>PLUS DE JETONS !</h2>' + bigAmount(100000000) + '<p>Pas de souci : on t\'en offre pour continuer.</p><button class="btn" id="mOk">COLLECT</button></div>');
-    $('mOk').onclick = function () { Snd.init(); closeModal(); save.betIdx = 2; persist(); updateBet(); reward(100000000, 'FREE COINS'); };
+    modal('<div class="box"><h2>PLUS DE JETONS !</h2>' + bigAmount(100000000) + '<p>Pas de souci : on t\'en offre pour continuer.</p><button class="btn" id="mOk">RÉCUPÉRER</button></div>');
+    $('mOk').onclick = function () { Snd.init(); closeModal(); save.betIdx = 2; persist(); updateBet(); reward(100000000, 'JETONS GRATUITS'); };
   }
   function giftModal(title, desc, amount, key, cool) {
     function render() {
       var left = save[key] + cool - Date.now(), ready = left <= 0;
       var mm = Math.floor(Math.max(0, left) / 60000), ss = Math.floor(Math.max(0, left) % 60000 / 1000);
       modal('<div class="box"><h2>' + title + '</h2>' + bigAmount(amount) + '<p>' + (ready ? desc : 'Prochain cadeau dans ' + mm + ':' + (ss < 10 ? '0' : '') + ss) + '</p>' +
-        '<button class="btn green" id="mOk"' + (ready ? '' : ' disabled') + '>COLLECT</button><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+        '<button class="btn green" id="mOk"' + (ready ? '' : ' disabled') + '>RÉCUPÉRER</button><button class="btn grey small2" id="mNo">FERMER</button></div>');
       $('mNo').onclick = closeModal;
       $('mOk').onclick = function () {
         if (Date.now() - save[key] < cool) return;
@@ -500,10 +500,10 @@
     var left = save.dealAt + DEAL_COOL - Date.now();
     if (left > 0) {
       var mm = Math.floor(left / 60000), ss = Math.floor(left % 60000 / 1000);
-      modal('<div class="box"><h2>SUPER DEAL</h2><p>Reviens dans ' + mm + ':' + (ss < 10 ? '0' : '') + ss + ' pour ouvrir un nouveau coffre.</p><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+      modal('<div class="box"><h2>SUPER OFFRE</h2><p>Reviens dans ' + mm + ':' + (ss < 10 ? '0' : '') + ss + ' pour ouvrir un nouveau coffre.</p><button class="btn grey small2" id="mNo">FERMER</button></div>');
       $('mNo').onclick = closeModal; return;
     }
-    modal('<div class="box"><h2>SUPER DEAL</h2><p>Choisis un coffre mystère !</p><div class="chests"><button class="chest">🎁</button><button class="chest">🎁</button><button class="chest">🎁</button></div><button class="btn grey small2" id="mNo">CLOSE</button></div>');
+    modal('<div class="box"><h2>SUPER OFFRE</h2><p>Choisis un coffre mystère !</p><div class="chests"><button class="chest">🎁</button><button class="chest">🎁</button><button class="chest">🎁</button></div><button class="btn grey small2" id="mNo">FERMER</button></div>');
     $('mNo').onclick = closeModal;
     var chosen = false;
     Array.prototype.forEach.call(document.querySelectorAll('.chest'), function (b) {
@@ -512,7 +512,7 @@
         var prizes = [10e6, 25e6, 25e6, 50e6, 50e6, 100e6, 200e6], amt = prizes[Math.floor(Math.random() * prizes.length)];
         save.dealAt = Date.now(); persist(); updateGifts();
         b.classList.add('open'); b.textContent = fmt(amt); Snd.winMed(); sparkles(640, 360, 30);
-        setTimeout(function () { closeModal(); reward(amt, 'SUPER DEAL'); }, 1400);
+        setTimeout(function () { closeModal(); reward(amt, 'SUPER OFFRE'); }, 1400);
       };
     });
   }
@@ -521,8 +521,8 @@
     var d = new Date(); d.setDate(d.getDate() - 1);
     var yest = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
     var streak = save.dailyLast === yest ? save.streak + 1 : 1, amt = 20e6 * Math.min(streak, 7);
-    modal('<div class="box"><h2>DAILY QUEST</h2>' + bigAmount(amt) + '<p>Jour ' + streak + ' d\'affilée ! Plus tu reviens, plus c\'est gros (jusqu\'au jour 7).</p><button class="btn green" id="mOk">COLLECT</button></div>');
-    $('mOk').onclick = function () { save.dailyLast = today(); save.streak = streak; persist(); closeModal(); updateGifts(); reward(amt, 'DAILY QUEST'); };
+    modal('<div class="box"><h2>QUÊTE DU JOUR</h2>' + bigAmount(amt) + '<p>Jour ' + streak + ' d\'affilée ! Plus tu reviens, plus c\'est gros (jusqu\'au jour 7).</p><button class="btn green" id="mOk">RÉCUPÉRER</button></div>');
+    $('mOk').onclick = function () { save.dailyLast = today(); save.streak = streak; persist(); closeModal(); updateGifts(); reward(amt, 'QUÊTE DU JOUR'); };
   }
   function buildCabPaytable() {
     var rows = '', syms = CLG.byId, ids = Object.keys(syms).sort(function (a, b) { return (syms[b].wild ? 4 : syms[b].scatter ? -1 : syms[b].tier) - (syms[a].wild ? 4 : syms[a].scatter ? -1 : syms[a].tier); });
@@ -549,9 +549,9 @@
   function payModal() {
     var w = themeSym('W'), x = themeSym('X');
     modal('<div class="box wide"><h2>TABLEAU DES GAINS</h2>' + buildPaytableHtml() +
-      (CAB ? '<p class="notes">' + lineSet().length + ' lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>3 symboles bonus ou plus : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">CLOSE</button></div>' : '') +
+      (CAB ? '<p class="notes">' + lineSet().length + ' lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>3 symboles bonus ou plus : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">FERMER</button></div>' : '') +
       (CAB ? '' : '<p class="notes">20 lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>' + w.e + ' ' + w.n + ' remplace tous les symboles sauf ' + x.e + ' ' + x.n + '.<br>' +
-      x.e + ' 3 symboles bonus ou plus, n\'importe où : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">CLOSE</button></div>'));
+      x.e + ' 3 symboles bonus ou plus, n\'importe où : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">FERMER</button></div>'));
     $('mNo').onclick = closeModal;
   }
   var resetArmed = false;
@@ -581,14 +581,14 @@
   }
 
   /* ---------- Célébration ---------- */
-  var TIER_NAMES = ['', 'BIG WIN', 'MEGA WIN', 'SUPER WIN', 'JACKPOT !!!'];
+  var TIER_NAMES = ['', 'GROS GAIN', 'MÉGA GAIN', 'SUPER GAIN', 'JACKPOT !!!'];
   var TIER_DUR = [900, 1900, 2800, 3800, 5200];
   function tierOf(ratio) { return ratio >= 100 ? 4 : ratio >= 40 ? 3 : ratio >= 15 ? 2 : ratio >= 5 ? 1 : 0; }
 
   async function celebrate(ev, totalBet, isFree, tier) {
     skip = false;
     if (isFree) freeTotal += ev.total;
-    if (ev.total === 0 && !ev.freeSpins) { setCap(isFree ? 'free spin : pas de gain' : 'win'); await sleep(isFree ? 450 : 150); return; }
+    if (ev.total === 0 && !ev.freeSpins) { setCap(isFree ? 'tour gratuit : pas de gain' : 'gain'); await sleep(isFree ? 450 : 150); return; }
 
     var all = [], i;
     for (i = 0; i < ev.lineWins.length; i++) { all = all.concat(ev.lineWins[i].positions); drawLine(ev.lineWins[i]); }
@@ -626,7 +626,7 @@
       if (free === 0 && !isFree) freeTotal = 0;
       free += ev.freeSpins; updateFree();
       Snd.free(); confetti(80); coinRain(30);
-      showBanner('+' + ev.freeSpins + ' FREE SPINS', false);
+      showBanner('+' + ev.freeSpins + ' TOURS GRATUITS', false);
       setCap('Tes gains sont doublés !');
       await wait(2100);
       hideBanner();
@@ -662,7 +662,7 @@
     } else { free--; updateFree(); }
     wantSpin = false;
     cycleToken++; clearLines(); clearHighlights(); hideBanner();
-    winEl.textContent = '0'; setCap(isFree ? 'FREE SPIN  ·  ' + free + ' restants' : 'win');
+    winEl.textContent = '0'; setCap(isFree ? 'TOUR GRATUIT  ·  ' + free + ' restants' : 'gain');
     setPhase('spinning');
     Snd.spin();
     var res = (CLG || L).spin(Math.random);
@@ -675,7 +675,7 @@
     if (isFree && free === 0) {
       updateFree();
       if (freeTotal > 0) {
-        showBanner('FREE SPINS FINIS', false);
+        showBanner('TOURS GRATUITS FINIS', false);
         $('bannerAmount').dataset.on = ''; $('bannerAmount').textContent = 'Total : ' + fmt(freeTotal);
         Snd.winMed(); confetti(60);
         await wait(2300); hideBanner();
@@ -684,7 +684,7 @@
     }
     afterSpinProgress(ev, tier, total, isFree);
     await processRewards();
-    setPhase('idle'); setCap('win');
+    setPhase('idle'); setCap('gain');
     if (mode !== 'game') return;
     if (save.balance < TOTAL_BETS[0] && free === 0) { auto = false; syncAuto(); brokeModal(); return; }
     if (free > 0) { await sleep(wantSpin ? 0 : 700); doSpin(); return; }
@@ -742,7 +742,7 @@
     $('cabbg').style.backgroundImage = bgImg ? "url('" + bgImg + "')" : '';
     grid = newGrid(); setStatic(grid);
     mode = 'game'; stage.classList.remove('in-lobby'); stage.classList.add('in-game');
-    cycleToken++; clearLines(); winEl.textContent = '0'; setCap('win'); setPhase('idle'); updateBet(); updateFree(); updateMission();
+    cycleToken++; clearLines(); winEl.textContent = '0'; setCap('gain'); setPhase('idle'); updateBet(); updateFree(); updateMission();
     if (save.balance < TOTAL_BETS[0] && save.welcome) brokeModal();
     var bub = $('bubble'); bub.classList.add('show'); setTimeout(function () { bub.classList.remove('show'); }, 4500);
   }
@@ -785,17 +785,17 @@
   $('fastBtn').addEventListener('click', function () { Snd.init(); save.fast = !save.fast; persist(); syncFast(); Snd.click(); });
   $('menuBtn').addEventListener('click', function () { Snd.init(); Snd.click(); menuModal(); });
   $('backBtn').addEventListener('click', function () { Snd.init(); Snd.click(); if (mode === 'game') exitGame(); });
-  $('shopBtn').addEventListener('click', function () { Snd.init(); Snd.click(); giftModal('FREE COINS', 'Un cadeau toutes les 10 minutes !', 25e6, 'shopAt', SHOP_COOL); });
+  $('shopBtn').addEventListener('click', function () { Snd.init(); Snd.click(); giftModal('JETONS GRATUITS', 'Un cadeau toutes les 10 minutes !', 25e6, 'shopAt', SHOP_COOL); });
   $('dealBtn').addEventListener('click', function () { Snd.init(); Snd.click(); dealModal(); });
   $('autoBtn').addEventListener('click', function () {
     Snd.init(); Snd.click();
     auto = !auto; syncAuto();
-    if (auto) { toast('AUTO SPIN activé'); if (phase === 'idle') doSpin(); } else toast('AUTO SPIN arrêté');
+    if (auto) { toast('TOURS AUTO activés'); if (phase === 'idle') doSpin(); } else toast('TOURS AUTO arrêtés');
   });
   $('muteBtn').addEventListener('click', function () { Snd.init(); save.sound = !save.sound; persist(); syncSound(); if (save.sound) Snd.click(); });
   $('piggyBtn').addEventListener('click', function () {
     Snd.init(); Snd.click();
-    if (save.piggy >= 1e6) { var a = Math.floor(save.piggy); save.piggy = 0; persist(); updatePiggy(); reward(a, 'PIGGY BANK'); }
+    if (save.piggy >= 1e6) { var a = Math.floor(save.piggy); save.piggy = 0; persist(); updatePiggy(); reward(a, 'TIRELIRE'); }
     else toast('La tirelire se remplit à chaque tour ! (1M minimum)');
   });
   $('avatar').addEventListener('click', function () { Snd.init(); Snd.click(); toast('Niveau ' + save.level + ' · ' + fmt(save.xp) + ' / ' + fmt(xpNeed()) + ' XP'); });
@@ -835,7 +835,7 @@
   applyTheme({ name: 'Salon', hue: 262, decor: 'bubble', syms: T.PLAYABLE[0].syms });
   grid = newGrid();
   if (save.welcome) while (save.betIdx > 0 && TOTAL_BETS[save.betIdx] > Math.max(save.balance, TOTAL_BETS[0])) save.betIdx--;
-  showBalance(save.balance); updateBet(); updateFree(); updateLevel(); updatePiggy(); updateMission(); updateGifts(); syncFast(); syncAuto(); syncSound(); setCap('win');
+  showBalance(save.balance); updateBet(); updateFree(); updateLevel(); updatePiggy(); updateMission(); updateGifts(); syncFast(); syncAuto(); syncSound(); setCap('gain');
   setInterval(updateGifts, 5000);
   runSplash().then(function () { if (!save.welcome) welcomeModal(); });
   window.__zj = {
