@@ -119,42 +119,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "HOT",
   "cab": {
-   "img": "assets/cab/02.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/02.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 5,
    "window": {
-    "x": 98,
-    "y": 282,
-    "w": 344,
-    "h": 600
+    "x": 200,
+    "y": 165,
+    "w": 880,
+    "h": 530
    },
    "spin": {
-    "x": 362,
-    "y": 945,
-    "r": 66
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 62,
-     "y": 170,
-     "w": 90,
-     "h": 24,
-     "bg": "#163141",
-     "color": "#f4feff"
-    },
-    {
-     "key": "bet",
-     "x": 386,
-     "y": 170,
-     "w": 70,
-     "h": 24,
-     "bg": "#132c44",
-     "color": "#f3feff"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "trident",
@@ -261,7 +246,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 9.26
+   "payScale": 6.9,
+   "diff": {
+    "1": 0.764,
+    "3": 1.24,
+    "4": 1.757
+   }
   }
  },
  {
@@ -316,42 +306,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/03.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/03.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 4,
    "window": {
-    "x": 85,
-    "y": 295,
-    "w": 367,
-    "h": 477
+    "x": 208,
+    "y": 165,
+    "w": 865,
+    "h": 527
    },
    "spin": {
-    "x": 268,
-    "y": 845,
-    "r": 70
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 42,
-     "y": 175,
-     "w": 92,
-     "h": 24,
-     "bg": "#0c2039",
-     "color": "#e5dfc1"
-    },
-    {
-     "key": "bet",
-     "x": 408,
-     "y": 175,
-     "w": 64,
-     "h": 24,
-     "bg": "#0c1e2e",
-     "color": "#ece7c5"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "mask",
@@ -426,7 +401,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 3.09
+   "payScale": 2.39,
+   "diff": {
+    "1": 0.782,
+    "3": 1.057,
+    "4": 1.207
+   }
   }
  },
  {
@@ -481,21 +461,25 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "NEW",
   "cab": {
-   "img": "assets/cab/04.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/04.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 4,
    "window": {
-    "x": 49,
-    "y": 362,
-    "w": 377,
-    "h": 506
+    "x": 205,
+    "y": 165,
+    "w": 869,
+    "h": 528
    },
    "spin": {
-    "x": 214,
-    "y": 1065,
-    "r": 95
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
    "fields": [],
    "symbols": [
@@ -588,7 +572,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 5.47
+   "payScale": 4.79,
+   "diff": {
+    "1": 0.753,
+    "3": 1.209,
+    "4": 1.647
+   }
   }
  },
  {
@@ -695,42 +684,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/06.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 5,
+   "img": "assets/wide/06.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 6,
    "rows": 3,
    "window": {
-    "x": 49,
-    "y": 458,
-    "w": 433,
-    "h": 344
+    "x": 221,
+    "y": 165,
+    "w": 837,
+    "h": 521
    },
    "spin": {
-    "x": 377,
-    "y": 1040,
-    "r": 85
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 14,
-     "y": 160,
-     "w": 92,
-     "h": 26,
-     "bg": "#0a1316",
-     "color": "#e8cfa2"
-    },
-    {
-     "key": "bet",
-     "x": 432,
-     "y": 160,
-     "w": 68,
-     "h": 26,
-     "bg": "#0a1215",
-     "color": "#edd8a9"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "crane",
@@ -829,7 +803,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 7.07
+   "payScale": 6.84,
+   "diff": {
+    "1": 0.692,
+    "3": 1.287,
+    "4": 1.897
+   }
   }
  },
  {
@@ -884,33 +863,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "HOT",
   "cab": {
-   "img": "assets/cab/07.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/07.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 10,
    "rows": 5,
    "window": {
-    "x": 72,
-    "y": 240,
-    "w": 390,
-    "h": 745
+    "x": 194,
+    "y": 165,
+    "w": 891,
+    "h": 533
    },
    "spin": {
-    "x": 262,
-    "y": 1100,
-    "r": 90
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 45,
-     "y": 1052,
-     "w": 140,
-     "h": 38,
-     "bg": "#1b2314",
-     "color": "#e8ce82"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "lion",
@@ -1017,7 +990,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 9.08
+   "payScale": 6.9,
+   "diff": {
+    "1": 0.754,
+    "3": 1.253,
+    "4": 1.713
+   }
   }
  },
  {
@@ -1072,42 +1050,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "NEW",
   "cab": {
-   "img": "assets/cab/08.jpg",
-   "w": 454,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/08.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 5,
    "window": {
-    "x": 60,
-    "y": 262,
-    "w": 334,
-    "h": 628
+    "x": 199,
+    "y": 165,
+    "w": 883,
+    "h": 531
    },
    "spin": {
-    "x": 140,
-    "y": 1090,
-    "r": 100
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 0,
-     "y": 229,
-     "w": 93,
-     "h": 22,
-     "bg": "#271a0d",
-     "color": "#feeca5"
-    },
-    {
-     "key": "bet",
-     "x": 314,
-     "y": 229,
-     "w": 92,
-     "h": 22,
-     "bg": "#231710",
-     "color": "#feeaa3"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "pere",
@@ -1198,7 +1161,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 9.14
+   "payScale": 6.19,
+   "diff": {
+    "1": 0.772,
+    "3": 1.258,
+    "4": 1.748
+   }
   }
  },
  {
@@ -1253,51 +1221,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/09.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/09.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 8,
    "rows": 4,
    "window": {
-    "x": 52,
-    "y": 252,
-    "w": 400,
-    "h": 640
+    "x": 198,
+    "y": 165,
+    "w": 884,
+    "h": 531
    },
    "spin": {
-    "x": 252,
-    "y": 1040,
-    "r": 80
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 55,
-     "y": 932,
-     "w": 112,
-     "h": 30,
-     "bg": "#070109",
-     "color": "#f6d9ad"
-    },
-    {
-     "key": "bet",
-     "x": 226,
-     "y": 932,
-     "w": 76,
-     "h": 30,
-     "bg": "#0c0110",
-     "color": "#f8dbab"
-    },
-    {
-     "key": "win",
-     "x": 372,
-     "y": 932,
-     "w": 94,
-     "h": 30,
-     "bg": "#07010b",
-     "color": "#f7d7a7"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "cat",
@@ -1380,7 +1324,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 6.76
+   "payScale": 3.9,
+   "diff": {
+    "1": 0.76,
+    "3": 1.122,
+    "4": 1.407
+   }
   }
  },
  {
@@ -1435,51 +1384,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/10.jpg",
-   "w": 479,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/10.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 8,
    "rows": 4,
    "window": {
-    "x": 63,
-    "y": 305,
-    "w": 378,
-    "h": 615
+    "x": 199,
+    "y": 165,
+    "w": 881,
+    "h": 531
    },
    "spin": {
-    "x": 246,
-    "y": 1020,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 43,
-     "y": 980,
-     "w": 80,
-     "h": 22,
-     "bg": "#07111a",
-     "color": "#d3e9f7"
-    },
-    {
-     "key": "bet",
-     "x": 43,
-     "y": 1018,
-     "w": 46,
-     "h": 20,
-     "bg": "#091117",
-     "color": "#cbe2f0"
-    },
-    {
-     "key": "win",
-     "x": 373,
-     "y": 990,
-     "w": 70,
-     "h": 22,
-     "bg": "#03101a",
-     "color": "#cfe9f7"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "viking",
@@ -1570,7 +1495,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 7.6
+   "payScale": 4.85,
+   "diff": {
+    "1": 0.769,
+    "3": 1.171,
+    "4": 1.575
+   }
   }
  },
  {
@@ -1625,42 +1555,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "NEW",
   "cab": {
-   "img": "assets/cab/11.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/11.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 5,
    "window": {
-    "x": 72,
-    "y": 275,
-    "w": 340,
-    "h": 590
+    "x": 201,
+    "y": 165,
+    "w": 879,
+    "h": 530
    },
    "spin": {
-    "x": 234,
-    "y": 945,
-    "r": 85
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 14,
-     "y": 922,
-     "w": 78,
-     "h": 22,
-     "bg": "#12042a",
-     "color": "#f7dec5"
-    },
-    {
-     "key": "bet",
-     "x": 14,
-     "y": 965,
-     "w": 78,
-     "h": 22,
-     "bg": "#100527",
-     "color": "#f4ddbc"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "cristalp",
@@ -1767,7 +1682,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 9.6
+   "payScale": 7.33,
+   "diff": {
+    "1": 0.748,
+    "3": 1.299,
+    "4": 1.834
+   }
   }
  },
  {
@@ -1822,33 +1742,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/12.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/12.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 8,
    "rows": 5,
    "window": {
-    "x": 40,
-    "y": 310,
-    "w": 412,
-    "h": 690
+    "x": 196,
+    "y": 165,
+    "w": 888,
+    "h": 532
    },
    "spin": {
-    "x": 243,
-    "y": 1060,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 400,
-     "y": 28,
-     "w": 100,
-     "h": 22,
-     "bg": "#180326",
-     "color": "#fbe0b6"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "chat",
@@ -1947,7 +1861,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 5.91
+   "payScale": 4.16,
+   "diff": {
+    "1": 0.801,
+    "3": 1.178,
+    "4": 1.519
+   }
   }
  },
  {
@@ -2002,42 +1921,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/13.jpg",
-   "w": 496,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/13.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 10,
    "rows": 5,
    "window": {
-    "x": 99,
-    "y": 378,
-    "w": 335,
-    "h": 492
+    "x": 206,
+    "y": 165,
+    "w": 867,
+    "h": 528
    },
    "spin": {
-    "x": 270,
-    "y": 1035,
-    "r": 85
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "bet",
-     "x": 96,
-     "y": 1104,
-     "w": 82,
-     "h": 22,
-     "bg": "#e14567",
-     "color": "#fdeaf1"
-    },
-    {
-     "key": "win",
-     "x": 380,
-     "y": 1104,
-     "w": 50,
-     "h": 22,
-     "bg": "#dc4166",
-     "color": "#efcbd7"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "cupcake",
@@ -2120,7 +2024,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 2.24
+   "payScale": 2.54,
+   "diff": {
+    "1": 0.888,
+    "3": 1.009,
+    "4": 1.106
+   }
   }
  },
  {
@@ -2175,21 +2084,25 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/14.jpg",
-   "w": 466,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/14.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 7,
    "rows": 3,
    "window": {
-    "x": 47,
-    "y": 565,
-    "w": 383,
-    "h": 390
+    "x": 216,
+    "y": 165,
+    "w": 849,
+    "h": 524
    },
    "spin": {
-    "x": 202,
-    "y": 1075,
-    "r": 80
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
    "fields": [],
    "symbols": [
@@ -2282,7 +2195,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 7.58
+   "payScale": 6.27,
+   "diff": {
+    "1": 0.662,
+    "3": 1.299,
+    "4": 1.805
+   }
   }
  },
  {
@@ -2337,42 +2255,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/15.jpg",
-   "w": 479,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/15.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 6,
    "window": {
-    "x": 67,
-    "y": 205,
-    "w": 345,
-    "h": 650
+    "x": 198,
+    "y": 165,
+    "w": 884,
+    "h": 531
    },
    "spin": {
-    "x": 177,
-    "y": 1065,
-    "r": 72
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 0,
-     "y": 88,
-     "w": 62,
-     "h": 20,
-     "bg": "#2b0c06",
-     "color": "#fbe2b7"
-    },
-    {
-     "key": "bet",
-     "x": 335,
-     "y": 88,
-     "w": 74,
-     "h": 20,
-     "bg": "#2a0b04",
-     "color": "#f8deaf"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "wild",
@@ -2471,7 +2374,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 6.61
+   "payScale": 5.33,
+   "diff": {
+    "1": 0.844,
+    "3": 1.152,
+    "4": 1.39
+   }
   }
  },
  {
@@ -2526,42 +2434,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/16.jpg",
-   "w": 494,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/16.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 4,
    "window": {
-    "x": 68,
-    "y": 250,
-    "w": 388,
-    "h": 685
+    "x": 196,
+    "y": 165,
+    "w": 887,
+    "h": 532
    },
    "spin": {
-    "x": 253,
-    "y": 1015,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "bet",
-     "x": 88,
-     "y": 998,
-     "w": 50,
-     "h": 22,
-     "bg": "#150e04",
-     "color": "#edcf93"
-    },
-    {
-     "key": "win",
-     "x": 378,
-     "y": 998,
-     "w": 60,
-     "h": 22,
-     "bg": "#130b04",
-     "color": "#e9c98e"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "lion",
@@ -2652,7 +2545,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 5.45
+   "payScale": 3.31,
+   "diff": {
+    "1": 0.792,
+    "3": 1.126,
+    "4": 1.414
+   }
   }
  },
  {
@@ -2707,51 +2605,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/17.jpg",
-   "w": 512,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/17.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 9,
    "rows": 5,
    "window": {
-    "x": 118,
-    "y": 370,
-    "w": 310,
-    "h": 578
+    "x": 201,
+    "y": 165,
+    "w": 878,
+    "h": 530
    },
    "spin": {
-    "x": 278,
-    "y": 1005,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "win",
-     "x": 142,
-     "y": 1012,
-     "w": 56,
-     "h": 22,
-     "bg": "#061a2f",
-     "color": "#f2eac0"
-    },
-    {
-     "key": "balance",
-     "x": 408,
-     "y": 228,
-     "w": 76,
-     "h": 18,
-     "bg": "#0b2134",
-     "color": "#edeccf"
-    },
-    {
-     "key": "bet",
-     "x": 408,
-     "y": 278,
-     "w": 76,
-     "h": 18,
-     "bg": "#0d2239",
-     "color": "#edefd1"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "ours",
@@ -2842,7 +2716,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 4.42
+   "payScale": 2.91,
+   "diff": {
+    "1": 0.847,
+    "3": 1.068,
+    "4": 1.188
+   }
   }
  },
  {
@@ -2897,33 +2776,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/18.jpg",
-   "w": 509,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/18.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 10,
    "rows": 4,
    "window": {
-    "x": 51,
-    "y": 335,
-    "w": 420,
-    "h": 625
+    "x": 199,
+    "y": 165,
+    "w": 882,
+    "h": 531
    },
    "spin": {
-    "x": 258,
-    "y": 1065,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "win",
-     "x": 81,
-     "y": 1020,
-     "w": 70,
-     "h": 22,
-     "bg": "#1e0202",
-     "color": "#fbcfb2"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "vamp",
@@ -2998,7 +2871,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 2
+   "payScale": 1.55,
+   "diff": {
+    "1": 0.861,
+    "3": 0.895,
+    "4": 0.87
+   }
   }
  },
  {
@@ -3053,51 +2931,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/19.jpg",
-   "w": 444,
-   "h": 1248,
-   "cols": 5,
+   "img": "assets/wide/19.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 7,
    "rows": 3,
    "window": {
-    "x": 8,
-    "y": 515,
-    "w": 408,
-    "h": 347
+    "x": 182,
+    "y": 165,
+    "w": 886,
+    "h": 521
    },
    "spin": {
-    "x": 217,
-    "y": 1025,
-    "r": 82
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 46,
-     "y": 904,
-     "w": 108,
-     "h": 22,
-     "bg": "#020a0d",
-     "color": "#94e3e8"
-    },
-    {
-     "key": "bet",
-     "x": 178,
-     "y": 904,
-     "w": 108,
-     "h": 22,
-     "bg": "#010a10",
-     "color": "#93e5e9"
-    },
-    {
-     "key": "win",
-     "x": 324,
-     "y": 904,
-     "w": 50,
-     "h": 22,
-     "bg": "#020308",
-     "color": "#79cad1"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "casque",
@@ -3164,7 +3018,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 1.75
+   "payScale": 1.51,
+   "diff": {
+    "1": 0.747,
+    "3": 0.931,
+    "4": 0.931
+   }
   }
  },
  {
@@ -3219,42 +3078,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/20.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 4,
+   "img": "assets/wide/20.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 10,
    "rows": 4,
    "window": {
-    "x": 50,
-    "y": 427,
-    "w": 400,
-    "h": 575
+    "x": 201,
+    "y": 165,
+    "w": 877,
+    "h": 530
    },
    "spin": {
-    "x": 248,
-    "y": 1080,
-    "r": 70
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 8,
-     "y": 1080,
-     "w": 78,
-     "h": 20,
-     "bg": "#450303",
-     "color": "#feeee7"
-    },
-    {
-     "key": "bet",
-     "x": 8,
-     "y": 1126,
-     "w": 55,
-     "h": 20,
-     "bg": "#360302",
-     "color": "#fdede7"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "monsieur",
@@ -3337,7 +3181,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 2.63
+   "payScale": 2.05,
+   "diff": {
+    "1": 0.815,
+    "3": 1.025,
+    "4": 1.109
+   }
   }
  },
  {
@@ -3392,42 +3241,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/21.jpg",
-   "w": 479,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/21.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 8,
    "rows": 4,
    "window": {
-    "x": 37,
-    "y": 250,
-    "w": 405,
-    "h": 655
+    "x": 198,
+    "y": 165,
+    "w": 885,
+    "h": 531
    },
    "spin": {
-    "x": 385,
-    "y": 1050,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 51,
-     "y": 945,
-     "w": 98,
-     "h": 20,
-     "bg": "#171522",
-     "color": "#f5e2a8"
-    },
-    {
-     "key": "bet",
-     "x": 335,
-     "y": 945,
-     "w": 92,
-     "h": 20,
-     "bg": "#341935",
-     "color": "#f9d9a5"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "masque",
@@ -3510,7 +3344,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 4.03
+   "payScale": 2.18,
+   "diff": {
+    "1": 0.844,
+    "3": 0.983,
+    "4": 1.045
+   }
   }
  },
  {
@@ -3565,42 +3404,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/22.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/22.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 7,
    "rows": 4,
    "window": {
-    "x": 112,
-    "y": 378,
-    "w": 310,
-    "h": 470
+    "x": 208,
+    "y": 165,
+    "w": 864,
+    "h": 527
    },
    "spin": {
-    "x": 258,
-    "y": 925,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 255,
-     "y": 297,
-     "w": 88,
-     "h": 20,
-     "bg": "#421604",
-     "color": "#fee690"
-    },
-    {
-     "key": "bet",
-     "x": 360,
-     "y": 297,
-     "w": 72,
-     "h": 20,
-     "bg": "#371003",
-     "color": "#fedf8d"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "tiki",
@@ -3683,7 +3507,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 2.37
+   "payScale": 1.09,
+   "diff": {
+    "1": 0.883,
+    "3": 0.838,
+    "4": 0.664
+   }
   }
  },
  {
@@ -3738,33 +3567,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/23.jpg",
-   "w": 503,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/23.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 8,
    "rows": 4,
    "window": {
-    "x": 135,
-    "y": 348,
-    "w": 302,
-    "h": 475
+    "x": 208,
+    "y": 165,
+    "w": 865,
+    "h": 527
    },
    "spin": {
-    "x": 256,
-    "y": 1085,
-    "r": 80
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 82,
-     "y": 260,
-     "w": 75,
-     "h": 18,
-     "bg": "#0e0f0c",
-     "color": "#f3dfb5"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "casquer",
@@ -3855,7 +3678,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 6.55
+   "payScale": 4.04,
+   "diff": {
+    "1": 0.777,
+    "3": 1.168,
+    "4": 1.526
+   }
   }
  },
  {
@@ -3910,33 +3738,27 @@ window.GAMES_CONFIG = [
   "seven": false,
   "tag": "",
   "cab": {
-   "img": "assets/cab/24.jpg",
-   "w": 516,
-   "h": 1248,
-   "cols": 3,
+   "img": "assets/wide/24.jpg",
+   "w": 1280,
+   "h": 720,
+   "view": [
+    0,
+    720
+   ],
+   "cols": 10,
    "rows": 5,
    "window": {
-    "x": 65,
-    "y": 222,
-    "w": 386,
-    "h": 760
+    "x": 194,
+    "y": 165,
+    "w": 892,
+    "h": 533
    },
    "spin": {
-    "x": 178,
-    "y": 1075,
-    "r": 75
+    "x": -99,
+    "y": -99,
+    "r": 1
    },
-   "fields": [
-    {
-     "key": "balance",
-     "x": 48,
-     "y": 120,
-     "w": 95,
-     "h": 22,
-     "bg": "#492605",
-     "color": "#feedab"
-    }
-   ],
+   "fields": [],
    "symbols": [
     {
      "id": "fee",
@@ -4043,7 +3865,12 @@ window.GAMES_CONFIG = [
      "scatter": false
     }
    ],
-   "payScale": 8.18
+   "payScale": 5.98,
+   "diff": {
+    "1": 0.792,
+    "3": 1.24,
+    "4": 1.727
+   }
   }
  },
  {

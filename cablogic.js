@@ -4,7 +4,7 @@
   var TIER_W = [6, 4, 2.6, 1.6];          // poids de tirage par niveau de symbole (0 = petit ... 3 = gros)
   var WILD_W = 2, SCAT_W = 1.1;
   var BASE3 = [1, 2, 4, 8];               // gain (x mise par ligne) pour 3 symboles, par niveau
-  var MULT_COUNT = { 2: 0.25, 3: 1, 4: 3, 5: 8, 6: 16 };
+  var MULT_COUNT = { 2: 0.25, 3: 1, 4: 3, 5: 8, 6: 16, 7: 30, 8: 60, 9: 120, 10: 250 };
   var SCATTER_PAY = [2, 10, 50], SCATTER_FREE = [8, 12, 20], FREE_MULT = 2;
 
   function makeLines(cols, rows) {
@@ -25,7 +25,8 @@
     var lines = makeLines(cols, rows);
     var scale = cab.payScale || 1;
     var minCount = cols >= 3 ? 3 : 2;
-    var weights = syms.map(function (s) { return s.scatter ? SCAT_W : s.wild ? WILD_W : TIER_W[Math.min(3, s.tier || 0)]; });
+    var scW = SCAT_W * Math.min(1, 15 / (cols * rows));
+    var weights = syms.map(function (s) { return s.scatter ? scW : s.wild ? WILD_W : TIER_W[Math.min(3, s.tier || 0)]; });
     var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
     function randSym(rng) {
       var r = (rng || Math.random)() * totalW, i;
@@ -39,7 +40,7 @@
       return { grid: g };
     }
     function payFor(sym, count) {
-      var s = byId[sym], tier = s.wild ? 3 : (s.tier || 0), m = MULT_COUNT[count] || MULT_COUNT[6];
+      var s = byId[sym], tier = s.wild ? 3 : (s.tier || 0), m = MULT_COUNT[count] || MULT_COUNT[10];
       if (count === 2 && tier < 2) return 0;
       var base = BASE3[tier] * (s.wild ? 1.5 : 1);
       return base * m * scale;

@@ -478,6 +478,11 @@
     $('mOk').onclick = function () { Snd.init(); closeModal(); save.welcome = true; save.betIdx = 2; persist(); updateBet(); reward(100000000, 'BONUS DE BIENVENUE'); };
   }
   function brokeModal() {
+    if (diffMode >= 2) {
+      modal('<div class="box"><h2>PLUS DE JETONS !</h2><p>Dans ce mode, plus de cadeau de 100 millions.<br>Voici un dernier tour à la mise minimale.</p><button class="btn" id="mOk">LANCER LE TOUR</button></div>');
+      $('mOk').onclick = function () { Snd.init(); closeModal(); giftSpin = 1; save.betIdx = 0; persist(); updateBet(); toast('Tour offert à la mise minimale'); };
+      return;
+    }
     modal('<div class="box"><h2>PLUS DE JETONS !</h2>' + bigAmount(100000000) + '<p>Pas de souci : on t\'en offre pour continuer.</p><button class="btn" id="mOk">RÉCUPÉRER</button></div>');
     $('mOk').onclick = function () { Snd.init(); closeModal(); save.betIdx = 2; persist(); updateBet(); reward(100000000, 'JETONS GRATUITS'); };
   }
@@ -562,11 +567,13 @@
       (mode === 'game' ? '<button class="btn small2" id="mPay">TABLEAU DES GAINS</button>' : '') +
       '<button class="btn small2" id="mFull">PLEIN ÉCRAN</button>' +
       '<button class="btn small2" id="mUpd">VÉRIFIER LES MISES À JOUR</button>' +
+      '<button class="btn small2" id="mForce">FORCER UNE MISE À JOUR</button>' +
       '<button class="btn grey small2" id="mReset">TOUT REMETTRE À ZÉRO</button>' +
       '<button class="btn green small2" id="mNo">FERMER</button>' +
       '<div style="font-size:13px;opacity:.7;margin-top:8px">Version ' + (window.__zjUpdate ? window.__zjUpdate.version : '?') + '</div></div></div>');
     $('mNo').onclick = closeModal;
     $('mUpd').onclick = function () { if (window.__zjUpdate) window.__zjUpdate.manual(); };
+    $('mForce').onclick = function () { if (window.__zjUpdate) window.__zjUpdate.force(); };
     $('mSnd').onclick = function () { Snd.init(); save.sound = !save.sound; persist(); syncSound(); Snd.click(); menuModal(); };
     if ($('mPay')) $('mPay').onclick = payModal;
     $('mFull').onclick = function () {
@@ -645,13 +652,16 @@
   }
 
   /* ---------- Un tour ---------- */
+  var diffMode = 2, giftSpin = 0;
+  function diffMult() { return CAB && CAB.diff ? (CAB.diff[diffMode] || 1) : (Diff.CLASSIC[diffMode] || 1); }
   async function doSpin() {
     if (mode !== 'game' || modalOpen()) return;
     if (phase === 'spinning') return;
     if (phase === 'celebrating') { skip = true; wantSpin = true; return; }
     Snd.init();
-    var total = curTotal(), betPer = total / lineSet().length, isFree = free > 0;
-    if (!isFree) {
+    var total = curTotal(), betPer = total / lineSet().length, assisted = diffMode === 0, usedFree = free > 0, isFree = usedFree || assisted;
+    if (!isFree && giftSpin > 0) { giftSpin--; }
+    else if (!isFree) {
       if (save.balance < total) {
         if (save.balance < TOTAL_BETS[0]) { auto = false; syncAuto(); brokeModal(); return; }
         while (save.betIdx > 0 && TOTAL_BETS[save.betIdx] > save.balance) save.betIdx--;
@@ -659,20 +669,20 @@
         auto = false; syncAuto(); return;
       }
       save.balance -= total; persist(); showBalance(save.balance);
-    } else { free--; updateFree(); }
+    } else if (usedFree) { free--; updateFree(); }
     wantSpin = false;
     cycleToken++; clearLines(); clearHighlights(); hideBanner();
-    winEl.textContent = '0'; setCap(isFree ? 'TOUR GRATUIT  ·  ' + free + ' restants' : 'gain');
+    winEl.textContent = '0'; setCap(isFree ? 'TOUR GRATUIT  ·  ' + (usedFree ? free + ' restants' : '∞') : 'gain');
     setPhase('spinning');
     Snd.spin();
-    var res = (CLG || L).spin(Math.random);
+    var rr = Diff.roll(CLG || L, betPer, isFree, diffMode, diffMult(), Math.random), res = { grid: rr.grid }, ev = rr.ev;
     await animateReels(res.grid);
     grid = res.grid;
-    var ev = (CLG || L).evaluate(res.grid, betPer, isFree);
     var tier = tierOf(ev.total / total);
     setPhase('celebrating');
     await celebrate(ev, total, isFree, tier);
-    if (isFree && free === 0) {
+    if (assisted && !usedFree) freeTotal = 0;
+    if (usedFree && free === 0) {
       updateFree();
       if (freeTotal > 0) {
         showBanner('TOURS GRATUITS FINIS', false);
@@ -686,7 +696,7 @@
     await processRewards();
     setPhase('idle'); setCap('gain');
     if (mode !== 'game') return;
-    if (save.balance < TOTAL_BETS[0] && free === 0) { auto = false; syncAuto(); brokeModal(); return; }
+    if (save.balance < TOTAL_BETS[0] && free === 0 && giftSpin === 0) { auto = false; syncAuto(); brokeModal(); return; }
     if (free > 0) { await sleep(wantSpin ? 0 : 700); doSpin(); return; }
     if (wantSpin) { doSpin(); return; }
     if (auto) { await sleep(save.fast ? 250 : 500); if (auto && phase === 'idle') doSpin(); }
@@ -733,6 +743,22 @@
   }
   new MutationObserver(function () { cabField('win', compact(parseInt(String($('win').textContent).replace(/[^0-9]/g, ''), 10) || 0)); }).observe($('win'), { childList: true, characterData: true, subtree: true });
 
+  var MODE_INFO = [
+    ['ASSISTÉ', 'Tours gratuits à l\'infini : tu ne perds jamais rien', '#38c7ff'],
+    ['FACILE', 'Les gains tombent très souvent, rarement à zéro', '#3ddc5c'],
+    ['NORMAL', 'Le jeu de base : rien n\'est offert, tout est à perdre', '#ffd54a'],
+    ['EXPÉRIMENTÉ', 'Gains rares et petits : il faut gérer pour survivre', '#ff9a3c'],
+    ['CAUCHEMAR', 'Presque impossible : seulement pour les patients', '#ff3b3b']];
+  function updateModeChip() { var c = $('modeChip'); if (c) { c.textContent = MODE_INFO[diffMode][0]; c.style.borderColor = MODE_INFO[diffMode][2]; c.style.color = MODE_INFO[diffMode][2]; } }
+  function chooseMode(done) {
+    var b = '';
+    for (var i = 0; i < 5; i++) b += '<button class="modebtn' + (i === 2 ? ' sel' : '') + '" data-m="' + i + '" style="border-color:' + MODE_INFO[i][2] + '"><b style="color:' + MODE_INFO[i][2] + '">' + MODE_INFO[i][0] + '</b><span>' + MODE_INFO[i][1] + '</span></button>';
+    modal('<div class="box modebox"><h2>CHOISIS TA DIFFICULTÉ</h2><div class="modelist">' + b + '</div><button class="btn grey small2" id="mBack">RETOUR AU SALON</button></div>');
+    Array.prototype.forEach.call(document.querySelectorAll('.modebtn'), function (el) {
+      el.onclick = function () { Snd.init(); Snd.click(); diffMode = +el.getAttribute('data-m'); updateModeChip(); closeModal(); if (done) done(); };
+    });
+    $('mBack').onclick = function () { closeModal(); exitGame(); };
+  }
   function enterGame(id) {
     var t = T.PLAYABLE.filter(function (x) { return x.id === id; })[0] || T.PLAYABLE[0];
     save.lastGame = t.id; persist();
@@ -743,7 +769,8 @@
     grid = newGrid(); setStatic(grid);
     mode = 'game'; stage.classList.remove('in-lobby'); stage.classList.add('in-game');
     cycleToken++; clearLines(); winEl.textContent = '0'; setCap('gain'); setPhase('idle'); updateBet(); updateFree(); updateMission();
-    if (save.balance < TOTAL_BETS[0] && save.welcome) brokeModal();
+    free = 0; giftSpin = 0; diffMode = 2; updateModeChip();
+    chooseMode(function () { if (save.balance < TOTAL_BETS[0] && save.welcome) brokeModal(); });
     var bub = $('bubble'); bub.classList.add('show'); setTimeout(function () { bub.classList.remove('show'); }, 4500);
   }
   function exitGame() {

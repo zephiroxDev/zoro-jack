@@ -402,28 +402,59 @@ button.small:disabled { opacity: .4; }
 @keyframes cabPulse { 50% { box-shadow: 0 0 26px 10px rgba(255,255,255,.35); } }
 .payimg { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; vertical-align: middle; }
 
-/* panneaux lateraux : on garde les memes boutons, repartis a gauche et a droite de la borne */
+/* panneaux lateraux integres a la borne large (16:9) : gauche = infos, droite = jeu */
 .in-cab .topbar { height: 720px; background: none; border: 0; box-shadow: none; pointer-events: none; }
 .in-cab .topbar > *, .in-cab .bottom > * { pointer-events: auto; top: auto; transform: none; }
 .in-cab .bottom { height: 720px; background: none; border: 0; box-shadow: none; pointer-events: none; z-index: 10; }
-.in-cab .tb-back { left: 28px; top: 22px; }
-.in-cab .mult { left: 92px; top: 25px; }
-.in-cab .mute { left: 152px; top: 24px; }
-.in-cab .menu { left: 208px; top: 20px; }
-.in-cab .pill.coins { left: 28px; top: 100px; width: 300px; }
-.in-cab .pill.gems { left: 28px; top: 158px; width: 130px; }
-.in-cab .shopdeal { left: 176px; top: 152px; width: 150px; }
-.in-cab .avatar { left: 28px; top: 224px; }
-.in-cab .lvl { left: 96px; top: 226px; width: 220px; }
-.in-cab .piggy { left: 344px; top: 214px; }
-.in-cab .wheelbtn { left: 28px; top: 296px; width: 150px; }
-.in-cab .mission { left: 28px; top: 408px; height: 280px; }
-.in-cab .free-badge { right: auto; left: 860px; top: 14px; }
-.in-cab .winbox { left: 850px; top: 70px; width: 340px; }
-.in-cab .betbox { left: 860px; top: 180px; width: 320px; }
-.in-cab .maxbet { left: 862px; top: 280px; }
-.in-cab .fast { left: 968px; top: 286px; }
-.in-cab .autobtn { left: 1074px; top: 280px; }
-.in-cab .spin { left: 860px; top: 420px; width: 320px; height: 130px; font-size: 56px; border-radius: 65px; }
+.in-cab .tb-back { left: 10px; top: 10px; }
+.in-cab .mult { left: 62px; top: 13px; }
+.in-cab .mute { left: 100px; top: 12px; }
+.in-cab .menu { left: 134px; top: 8px; transform: scale(.8); transform-origin: 0 0; }
+.in-cab .pill.coins { left: 10px; top: 70px; width: 150px; }
+.in-cab .pill.gems { left: 10px; top: 118px; width: 150px; }
+.in-cab .shopdeal { left: 10px; top: 166px; width: 150px; }
+.in-cab .avatar { left: 10px; top: 226px; }
+.in-cab .lvl { left: 66px; top: 230px; width: 94px; }
+.in-cab .piggy { left: 10px; top: 290px; transform: scale(.8); transform-origin: 0 0; }
+.in-cab .wheelbtn { left: 10px; top: 372px; width: 150px; }
+.in-cab .mission { left: 10px; top: 446px; width: 150px; height: 262px; }
+.in-cab .free-badge { right: auto; left: 1118px; top: 8px; width: 154px; }
+.in-cab .winbox { left: 1118px; top: 60px; width: 154px; }
+.in-cab .betbox { left: 1118px; top: 156px; width: 154px; }
+.in-cab .maxbet { left: 1118px; top: 262px; transform: scale(.78); transform-origin: 0 0; }
+.in-cab .fast { left: 1170px; top: 262px; transform: scale(.78); transform-origin: 0 0; }
+.in-cab .autobtn { left: 1118px; top: 330px; transform: scale(.78); transform-origin: 0 0; }
+.in-cab .spin { left: 1118px; top: 450px; width: 154px; height: 154px; font-size: 30px; border-radius: 50%; }
 .in-cab .auto-tag { top: -16px; }
 .in-cab .lines { width: 100%; height: 100%; }
+
+/* MODES DE DIFFICULTE */
+#modeChip { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 30; padding: 3px 16px; border: 3px solid #ffd54a; border-radius: 16px; background: rgba(20,5,50,.85); font-weight: 900; font-size: 15px; letter-spacing: 1px; pointer-events: none; }
+.in-lobby #modeChip { display: none; }
+.modebox { width: 620px; }
+.modelist { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+.modebtn { display: flex; flex-direction: column; align-items: flex-start; padding: 7px 18px; border: 3px solid; border-radius: 16px; background: rgba(255,255,255,.07); color: #fff; cursor: pointer; text-align: left; }
+.modebtn b { font-size: 22px; font-style: italic; }
+.modebtn span { font-size: 15px; opacity: .85; }
+.modebtn.sel { background: rgba(255,213,74,.22); box-shadow: 0 0 14px #ffd54a; }
+.modebtn:hover { filter: brightness(1.25); }
+
+/* ajustements panneaux lateraux (borne large) */
+.in-cab .pill.coins, .in-cab .pill.gems { padding: 0 8px 0 44px; }
+.in-cab .pill.coins b { font-size: 17px; letter-spacing: 0; }
+.in-cab .pill.gems b { font-size: 20px; }
+.in-cab .winbox { height: 82px; border-radius: 30px; }
+.in-cab .winbox b { font-size: 26px; padding: 0 6px; white-space: nowrap; }
+.in-cab .betbox { height: 108px; }
+.in-cab .betbox .bet-mid { left: 0; right: 0; top: 0; bottom: 50px; }
+.in-cab .betbox .bet-mid b { font-size: 21px; }
+.in-cab .betbox .bet-mid small { font-size: 10px; }
+.in-cab .betbox button.small { top: auto; bottom: 0; margin-top: 0; width: 46px; height: 46px; font-size: 32px; line-height: 38px; }
+.in-cab .betbox #betMinus { left: 8px; } .in-cab .betbox #betPlus { right: 8px; left: auto; }
+.in-cab .maxbet { top: 290px; } .in-cab .fast { top: 292px; left: 1190px; } .in-cab .autobtn { top: 362px; }
+.in-cab .spin { top: 470px; }
+#modeChip { left: 182px; transform: none; font-size: 13px; padding: 2px 12px; }
+.in-cab .free-badge { top: 4px; font-size: 14px; }
+.in-cab .winbox { top: 112px; } .in-cab .betbox { top: 204px; }
+.in-cab .maxbet { top: 322px; } .in-cab .fast { top: 324px; } .in-cab .autobtn { top: 392px; }
+.in-cab .spin { top: 520px; height: 150px; width: 150px; }

@@ -1,11 +1,15 @@
-/* ZORO JACK - verification des mises a jour (GitHub)
-   Pour publier une nouvelle version : change "version" dans version.json (depot GitHub)
-   et remplace download/Zoro Jack.exe. Le jeu propose alors la mise a jour au demarrage. */
+/* ZORO JACK - mises a jour automatiques (GitHub) + nouveautes
+   Au lancement : si une version plus recente existe sur GitHub, le jeu est bloque, telecharge
+   le nouvel .exe, remplace l'ancien puis se relance tout seul.
+   Pour publier : remplacer download/Zoro Jack.exe et augmenter "version" dans version.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.3';
+  var APP_VERSION = '1.0.4';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
+  var DL_PAGE = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
+  var blocked = false, ready = false;
+
   function cmp(a, b) {
     a = String(a).split('.'); b = String(b).split('.');
     for (var i = 0; i < Math.max(a.length, b.length); i++) {
@@ -14,35 +18,128 @@
     }
     return 0;
   }
-  function show(v, notes) {
-    var z = window.__zj; if (!z) return;
-    if (z.modalOpen()) { setTimeout(function () { show(v, notes); }, 15000); return; }
-    z.modal('<div class="box"><h2>MISE À JOUR</h2><p>Une nouvelle version de Zoro Jack est disponible : <b>' + v + '</b>' +
-      (notes ? '<br>' + String(notes).replace(/[<>&]/g, '') : '') +
-      '</p><button class="btn green" id="updGo">TÉLÉCHARGER</button> <button class="btn" id="updLater">PLUS TARD</button>' +
-      '<p style="font-size:13px;opacity:.7;margin-top:10px">Si rien ne s\'ouvre, copie ce lien dans ton navigateur :<br>' + DL + '</p></div>');
-    document.getElementById('updGo').onclick = function () { try { window.open(DL, '_blank'); } catch (e) { } };
-    document.getElementById('updLater').onclick = function () { z.closeModal(); };
+  function esc(s) { return String(s).replace(/[<>&]/g, ''); }
+  function native() { return !!(window.Neutralino && window.NL_PORT && window.NL_TOKEN); }
+  function init() { if (ready) return; try { Neutralino.init(); ready = true; } catch (e) { } }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+  /* ---------- ecran bloquant ---------- */
+  var ov = null;
+  function overlay(html) {
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'zjUpd';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#4a1a8a,#14052e);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#fff;text-align:center';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '<div style="max-width:620px;padding:28px 34px;border:4px solid #ffd54a;border-radius:26px;background:rgba(40,10,90,.92)">' + html + '</div>';
+  }
+  function btn(id, txt, green) {
+    return '<button id="' + id + '" class="btn ' + (green ? 'green' : 'grey') + '" style="margin:8px 6px;min-width:190px;font-size:22px;padding:10px 18px">' + txt + '</button>';
+  }
+  function closeOverlay() { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
+
+  /* ---------- installation ---------- */
+  function b64utf16(s) {
+    var bin = '';
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); bin += String.fromCharCode(c & 255, c >> 8); }
+    return btoa(bin);
+  }
+  function ps(script) { return 'powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand ' + b64utf16(script); }
+
+  function manualScreen(v, why) {
+    overlay('<h1 style="font-size:34px;margin:0 0 10px">MISE À JOUR OBLIGATOIRE</h1>' +
+      '<p style="font-size:20px">La version <b>' + esc(v) + '</b> est disponible.<br>' + (why ? '<small style="opacity:.8">' + esc(why) + '</small><br>' : '') +
+      'Télécharge-la, remplace l\'ancien fichier puis relance le jeu.</p>' +
+      btn('updDl', 'TÉLÉCHARGER', true) + btn('updRetry', 'RÉESSAYER', false) +
+      '<p style="font-size:13px;opacity:.7">' + DL + '</p>');
+    document.getElementById('updDl').onclick = function () { try { window.open(DL, '_blank'); } catch (e) { } };
+    document.getElementById('updRetry').onclick = function () { install(v, true); };
+  }
+
+  function install(v, force) {
+    blocked = true;
+    if (!native()) { manualScreen(v, 'Mise à jour automatique indisponible ici.'); return; }
+    init();
+    var key = 'zj_upd_try', st = {};
+    try { st = JSON.parse(lsGet(key) || '{}'); } catch (e) { }
+    if (st.v === v && st.n >= 3 && !force) { manualScreen(v, 'L\'installation automatique a échoué plusieurs fois.'); return; }
+    lsSet(key, JSON.stringify({ v: v, n: (st.v === v ? st.n : 0) + 1 }));
+    overlay('<h1 style="font-size:34px;margin:0 0 10px">MISE À JOUR</h1><p style="font-size:22px" id="updMsg">Téléchargement de la version ' + esc(v) + '…</p>' +
+      '<p style="font-size:15px;opacity:.75">Ne ferme pas le jeu, il va se relancer tout seul.</p>');
+    var dl = '$ErrorActionPreference="Stop";$ProgressPreference="SilentlyContinue";' +
+      '[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;' +
+      '$t=Join-Path $env:TEMP "ZoroJack_update.exe";if(Test-Path $t){Remove-Item $t -Force};' +
+      'Invoke-WebRequest -Uri "' + DL + '" -OutFile $t -UseBasicParsing;' +
+      '$s=(Get-Item $t).Length;if($s -lt 5000000){throw "fichier trop petit"};Write-Output "OK:$s"';
+    Neutralino.os.execCommand(ps(dl)).then(function (r) {
+      if (!r || String(r.stdOut).indexOf('OK:') < 0) throw new Error((r && (r.stdErr || r.stdOut)) || 'téléchargement échoué');
+      document.getElementById('updMsg').textContent = 'Installation… le jeu va se relancer.';
+      var pid = window.NL_PID || 0;
+      var sw = '$ErrorActionPreference="SilentlyContinue";$p=' + pid + ';$t=Join-Path $env:TEMP "ZoroJack_update.exe";' +
+        '$exe=(Get-Process -Id $p).Path;Wait-Process -Id $p -Timeout 40;Start-Sleep -Milliseconds 800;' +
+        'for($i=0;$i -lt 40;$i++){try{Copy-Item $t $exe -Force -ErrorAction Stop;break}catch{Start-Sleep -Milliseconds 500}};' +
+        'Start-Process -FilePath $exe;Remove-Item $t -Force';
+      return Neutralino.os.execCommand('cmd /c start "" /B ' + ps(sw), { background: true });
+    }).then(function () {
+      setTimeout(function () { Neutralino.app.exit(); }, 1500);
+    }).catch(function (e) {
+      manualScreen(v, 'Erreur : ' + (e && (e.message || e.code) || e));
+    });
+  }
+
+  /* ---------- verification ---------- */
+  function fetchVersion() {
+    return fetch(BASE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
   function check() {
     if (!window.fetch) return;
-    fetch(BASE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version && cmp(j.version, APP_VERSION) > 0) show(j.version, j.notes); })
-      .catch(function () { });
+    fetchVersion().then(function (j) {
+      if (j && j.version && cmp(j.version, APP_VERSION) > 0) install(j.version, false);
+    }).catch(function () { /* hors ligne : on laisse jouer */ });
   }
+  function force() {
+    var z = window.__zj;
+    z.modal('<div class="box"><h2>FORCER UNE MISE À JOUR</h2><p>Télécharger et réinstaller la dernière version, même si tu as déjà la bonne ?</p>' +
+      '<button class="btn green" id="fuGo">OUI</button> <button class="btn grey" id="fuNo">NON</button></div>');
+    document.getElementById('fuNo').onclick = z.closeModal;
+    document.getElementById('fuGo').onclick = function () {
+      z.closeModal();
+      overlay('<h1 style="font-size:30px">VÉRIFICATION…</h1>');
+      fetchVersion().then(function (j) { install(j.version || APP_VERSION, true); })
+        .catch(function (e) { closeOverlay(); blocked = false; z.modal('<div class="box"><h2>MISE À JOUR</h2><p>Impossible de contacter GitHub.<br><small>' + esc(e && e.message || e) + '</small></p><button class="btn green" id="fuOk">OK</button></div>'); document.getElementById('fuOk').onclick = z.closeModal; });
+    };
+  }
+
+  /* ---------- nouveautes apres une mise a jour ---------- */
+  function showNews() {
+    var z = window.__zj, N = window.ZJ_NEWS || {};
+    var seen = lsGet('zj_seen_version');
+    if (seen === APP_VERSION) return;
+    var items = N[APP_VERSION];
+    if (!items || !items.length) { lsSet('zj_seen_version', APP_VERSION); return; }
+    if (blocked || !z) return;
+    if (z.modalOpen()) { setTimeout(showNews, 6000); return; }
+    var li = items.map(function (t) { return '<li style="margin:7px 0">' + esc(t) + '</li>'; }).join('');
+    z.modal('<div class="box" style="max-width:640px"><h2>NOUVEAUTÉS · VERSION ' + APP_VERSION + '</h2>' +
+      '<ul style="text-align:left;font-size:19px;line-height:1.25;padding-left:24px;margin:10px 0">' + li + '</ul>' +
+      '<button class="btn green" id="newsOk">SUPER !</button></div>');
+    document.getElementById('newsOk').onclick = function () { lsSet('zj_seen_version', APP_VERSION); z.closeModal(); };
+  }
+
   function manual() {
     var z = window.__zj;
     function info(t) { z.modal('<div class="box"><h2>MISE À JOUR</h2><p>' + t + '</p><button class="btn green" id="updOk">OK</button></div>'); document.getElementById('updOk').onclick = z.closeModal; }
     info('Vérification en cours…');
-    fetch(BASE + 'version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) {
-        if (cmp(j.version, APP_VERSION) > 0) show(j.version, j.notes);
-        else info('Tu as la dernière version (' + APP_VERSION + ').');
-      })
-      .catch(function (e) { info('Impossible de contacter GitHub.<br><small>' + String(e && e.message || e).replace(/[<>&]/g, '') + '</small>'); });
+    fetchVersion().then(function (j) {
+      if (cmp(j.version, APP_VERSION) > 0) { z.closeModal(); install(j.version, false); }
+      else info('Tu as la dernière version (' + APP_VERSION + ').');
+    }).catch(function (e) { info('Impossible de contacter GitHub.<br><small>' + esc(e && e.message || e) + '</small>'); });
   }
-  window.__zjUpdate = { version: APP_VERSION, check: check, show: show, manual: manual };
-  setTimeout(check, 9000);
+
+  window.__zjUpdate = { version: APP_VERSION, check: check, manual: manual, force: force, install: install, isBlocked: function () { return blocked; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+  setTimeout(showNews, 7000);
 })();
