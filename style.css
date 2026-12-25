@@ -542,3 +542,8 @@ button.small:disabled { opacity: .4; }
 /* tableau des gains : tient toujours a l'ecran, bouton FERMER toujours visible */
 .box.wide { max-height: 700px; overflow-y: auto; width: 1120px; }
 .box.wide > .btn { position: sticky; bottom: 0; z-index: 3; box-shadow: 0 0 0 6px #2c0a58, 0 0 24px 12px #2c0a58; }
+/* bornes : piece plus petite, solde plus lisible */
+.in-cab .pill.coins { left: 6px; width: 160px; padding: 0 5px 0 37px; }
+.in-cab .pill.coins .coin-ico { width: 34px; height: 34px; left: -2px; top: 2px; margin: 0; }
+.in-cab .pill.coins .coin-ico::after { font-size: 20px; line-height: 27px; }
+.in-cab .pill.coins b { font-size: 19px; }

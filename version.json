@@ -1,4 +1,4 @@
 {
-  "version": "1.2.0",
-  "notes": "Un mini-jeu bonus par machine, musique pour chaque thème, grands gains spectaculaires"
+  "version": "1.2.1",
+  "notes": "Solde affiché en entier, même au-delà du milliard"
 }

@@ -159,7 +159,7 @@
   /* en-tete du jeu : bonus quotidien ou roue, avec compte a rebours */
   function headerTick(wl) {
     var dailyReady = save.dailyLast !== Z.today();
-    $('wLbl').textContent = dailyReady ? 'BONUS DU JOUR' : 'ROUE';
+    $('wLbl').textContent = dailyReady ? 'CADEAU' : 'ROUE';
     $('wTime').textContent = dailyReady ? 'PRÊT !' : (wl <= 0 ? 'LANCER !' : hms(wl));
     $('wheelBtn').classList.toggle('ready', dailyReady || wl <= 0);
   }

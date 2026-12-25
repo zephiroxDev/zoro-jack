@@ -352,7 +352,15 @@
   /* ---------- Affichage ---------- */
   var balEl = $('balance'), winEl = $('win');
   function setCap(t) { $('winCap').textContent = t || 'gain'; }
-  function showBalance(v) { balEl.textContent = fmt(v); cabField('balance', compact(v)); }
+  /* un nombre, meme enorme, tient toujours en entier dans sa case : la taille du texte s'adapte */
+  function fitNum(el) {
+    var box = el.parentNode, key = el.textContent.length + '|' + stage.className.replace(/shake\S*|zoomwin/g, '').trim();
+    if (!box || !box.clientWidth || el.dataset.fit === key) return;
+    el.dataset.fit = key; el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; el.style.display = 'inline-block'; el.style.width = 'auto'; el.style.flex = 'none';
+    var cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4, w = el.offsetWidth;
+    if (w > room) el.style.fontSize = Math.max(8, Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / w * 10) / 10) + 'px';
+  }
+  function showBalance(v) { balEl.textContent = fmt(v); fitNum(balEl); cabField('balance', compact(v)); }
   var toastTimer = 0;
   function toast(t) {
     var el = $('toast'); el.textContent = t; el.classList.add('show');
@@ -405,7 +413,7 @@
       function f(now) {
         var k = skip ? 1 : Math.min(1, (now - t0) / dur);
         var e = 1 - Math.pow(1 - k, 2), v = Math.round(total * e);
-        if (toWin) winEl.textContent = fmt(v);
+        if (toWin) { winEl.textContent = fmt(v); fitNum(winEl); }
         showBalance(balFrom + v); if (onStep) onStep(total * e);
         var amt = $('bannerAmount'); if (amt.dataset.on) amt.textContent = '+' + fmt(v);
         if (now - last > 75 && k < 1) { Snd.tick(); last = now; }
@@ -838,14 +846,14 @@
     mode = 'game'; stage.classList.remove('in-lobby'); stage.classList.add('in-game');
     cycleToken++; clearLines(); winEl.textContent = '0'; setCap('gain'); setPhase('idle'); updateBet(); updateFree(); updateMission();
     free = 0; giftSpin = 0; diffMode = 2; updateModeChip();
-    updateGauge();
+    updateGauge(); showBalance(save.balance);
     chooseMode(function () { if (save.balance < TOTAL_BETS[0] && save.welcome) brokeModal(); });
     var bub = $('bubble'); bub.classList.add('show'); setTimeout(function () { bub.classList.remove('show'); }, 4500);
   }
   function exitGame() {
     if (phase !== 'idle' || free > 0) { toast('Termine ton tour avant de quitter'); return; }
     auto = false; syncAuto(); cycleToken++; clearLines();
-    mode = 'lobby'; stage.classList.remove('in-game'); stage.classList.add('in-lobby'); setupGame(null); ZMusic.play('salon');
+    mode = 'lobby'; stage.classList.remove('in-game'); stage.classList.add('in-lobby'); setupGame(null); ZMusic.play('salon'); showBalance(save.balance);
     applyTheme({ name: 'Salon', hue: 262, decor: 'bubble', syms: T.PLAYABLE[0].syms });
     updateBet();
   }

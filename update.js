@@ -4,7 +4,7 @@
    Pour publier : remplacer download/Zoro Jack.exe et augmenter "version" dans version.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.2.1';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
   var DL_PAGE = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
@@ -142,7 +142,7 @@
     if (blocked || !z) return;
     if (z.modalOpen() || z.mode() !== 'lobby') { setTimeout(showNews, 2500); return; } /* jamais pendant une partie */
     var li = items.map(function (t) { return '<li style="margin:7px 0">' + esc(t) + '</li>'; }).join('');
-    z.modal('<div class="box" style="max-width:640px"><h2>NOUVEAUTÉS · VERSION ' + APP_VERSION + '</h2>' +
+    z.modal('<div class="box" style="max-width:640px"><h2>NOUVEAUTÉS<br>VERSION ' + APP_VERSION + '</h2>' +
       '<ul style="text-align:left;font-size:19px;line-height:1.25;padding-left:24px;margin:10px 0">' + li + '</ul>' +
       '<button class="btn green" id="newsOk">SUPER !</button></div>');
     document.getElementById('newsOk').onclick = function () { lsSet('zj_seen_version', APP_VERSION); z.closeModal(); };

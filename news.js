@@ -1,5 +1,9 @@
 /* Nouveautes affichees une seule fois apres chaque mise a jour. Une entree par version. */
 window.ZJ_NEWS = {
+  '1.2.1': [
+    'Iloan a corrigé le solde : même avec des milliards de jetons, le nombre s\u2019affiche en entier.',
+    'Iloan a aussi remis en ordre le bouton du cadeau du jour et la fenêtre des nouveautés.'
+  ],
   '1.2.0': [
     'Iloan a créé un mini-jeu bonus différent pour chacune des 24 machines : coffres, roue, course, duel, pêche au trésor…',
     'Iloan a ajouté une jauge BONUS : elle se remplit à chaque tour et lance le mini-jeu au bout de 40 tours.',
