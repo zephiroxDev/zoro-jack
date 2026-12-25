@@ -4,7 +4,7 @@
    Pour publier : remplacer download/Zoro Jack.exe et augmenter "version" dans version.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.0.4';
+  var APP_VERSION = '1.2.0';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
   var DL_PAGE = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
@@ -58,14 +58,30 @@
     document.getElementById('updRetry').onclick = function () { install(v, true); };
   }
 
+  /* Echec dans l'appli : jamais de telechargement a la main, le jeu reessaie lui-meme. */
+  var tries = 0, retryT = 0;
+  function retryScreen(v, why, wait) {
+    clearInterval(retryT);
+    overlay('<h1 style="font-size:34px;margin:0 0 10px">MISE À JOUR</h1>' +
+      '<p style="font-size:21px">' + (wait ? 'Petit souci de connexion.<br>Nouvel essai tout seul dans <b id="updSec">' + wait + '</b> s…'
+        : 'La mise à jour n\'a pas pu remplacer le jeu.<br>Appuie sur RÉESSAYER. Si ça recommence, appelle Iloan.') + '</p>' +
+      btn('updRetry', 'RÉESSAYER', true) +
+      '<p style="font-size:13px;opacity:.6">' + esc(why || '').slice(0, 200) + '</p>');
+    function go() { clearInterval(retryT); install(v, true); }
+    document.getElementById('updRetry').onclick = go;
+    if (wait) retryT = setInterval(function () {
+      wait--; var e = document.getElementById('updSec'); if (e) e.textContent = wait;
+      if (wait <= 0) go();
+    }, 1000);
+  }
+
   function install(v, force) {
     blocked = true;
     if (!native()) { manualScreen(v, 'Mise à jour automatique indisponible ici.'); return; }
     init();
     var key = 'zj_upd_try', st = {};
     try { st = JSON.parse(lsGet(key) || '{}'); } catch (e) { }
-    if (st.v === v && st.n >= 3 && !force) { manualScreen(v, 'L\'installation automatique a échoué plusieurs fois.'); return; }
-    lsSet(key, JSON.stringify({ v: v, n: (st.v === v ? st.n : 0) + 1 }));
+    if (st.v === v && st.n >= 3 && !force) { retryScreen(v, 'Remplacement du fichier impossible (' + st.n + ' essais).', 0); return; }
     overlay('<h1 style="font-size:34px;margin:0 0 10px">MISE À JOUR</h1><p style="font-size:22px" id="updMsg">Téléchargement de la version ' + esc(v) + '…</p>' +
       '<p style="font-size:15px;opacity:.75">Ne ferme pas le jeu, il va se relancer tout seul.</p>');
     var dl = '$ErrorActionPreference="Stop";$ProgressPreference="SilentlyContinue";' +
@@ -75,6 +91,8 @@
       '$s=(Get-Item $t).Length;if($s -lt 5000000){throw "fichier trop petit"};Write-Output "OK:$s"';
     Neutralino.os.execCommand(ps(dl)).then(function (r) {
       if (!r || String(r.stdOut).indexOf('OK:') < 0) throw new Error((r && (r.stdErr || r.stdOut)) || 'téléchargement échoué');
+      /* on ne compte que les remplacements tentes, pas les coupures Internet */
+      lsSet(key, JSON.stringify({ v: v, n: (st.v === v ? st.n : 0) + 1 }));
       document.getElementById('updMsg').textContent = 'Installation… le jeu va se relancer.';
       var pid = window.NL_PID || 0;
       var sw = '$ErrorActionPreference="SilentlyContinue";$p=' + pid + ';$t=Join-Path $env:TEMP "ZoroJack_update.exe";' +
@@ -85,7 +103,8 @@
     }).then(function () {
       setTimeout(function () { Neutralino.app.exit(); }, 1500);
     }).catch(function (e) {
-      manualScreen(v, 'Erreur : ' + (e && (e.message || e.code) || e));
+      tries++;
+      retryScreen(v, 'Erreur : ' + (e && (e.message || e.code) || e), Math.min(60, 5 * tries));
     });
   }
 
@@ -121,7 +140,7 @@
     var items = N[APP_VERSION];
     if (!items || !items.length) { lsSet('zj_seen_version', APP_VERSION); return; }
     if (blocked || !z) return;
-    if (z.modalOpen()) { setTimeout(showNews, 6000); return; }
+    if (z.modalOpen() || z.mode() !== 'lobby') { setTimeout(showNews, 2500); return; } /* jamais pendant une partie */
     var li = items.map(function (t) { return '<li style="margin:7px 0">' + esc(t) + '</li>'; }).join('');
     z.modal('<div class="box" style="max-width:640px"><h2>NOUVEAUTÉS · VERSION ' + APP_VERSION + '</h2>' +
       '<ul style="text-align:left;font-size:19px;line-height:1.25;padding-left:24px;margin:10px 0">' + li + '</ul>' +
@@ -138,6 +157,9 @@
       else info('Tu as la dernière version (' + APP_VERSION + ').');
     }).catch(function (e) { info('Impossible de contacter GitHub.<br><small>' + esc(e && e.message || e) + '</small>'); });
   }
+
+  var spVer = document.querySelector('.sp-ver');
+  if (spVer) spVer.textContent = APP_VERSION;
 
   window.__zjUpdate = { version: APP_VERSION, check: check, manual: manual, force: force, install: install, isBlocked: function () { return blocked; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();

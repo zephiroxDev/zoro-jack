@@ -16,7 +16,7 @@
   var KEY = 'zoroJack_v1';
   var DEFAULTS = { balance: 0, welcome: false, betIdx: 2, sound: true, fast: false, gems: 0, level: 1, xp: 0, piggy: 0,
     mission: 0, mprog: 0, dailyLast: '', streak: 0, shopAt: 0, dealAt: 0, lastGame: 'classic',
-    favs: [], scratchAt: 0, wheelAt: 0, vaultAt: 0, inbox: null };
+    music: true, bon: {}, favs: [], scratchAt: 0, wheelAt: 0, vaultAt: 0, inbox: null };
   var save = Object.assign({}, DEFAULTS);
   try {
     var s0 = JSON.parse(localStorage.getItem(KEY));
@@ -50,6 +50,7 @@
     init: function () {
       if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      ZMusic.attach(this.ctx);
     },
     tone: function (f, dur, type, vol, delay, slideTo) {
       if (!save.sound || !this.ctx) return;
@@ -76,11 +77,12 @@
       src.start(t);
     },
     spin: function () { this.noise(0.5, 0.12, 0, 800); this.tone(180, 0.45, 'sawtooth', 0.05, 0, 520); },
-    stop: function () { this.tone(150, 0.14, 'sine', 0.22, 0, 60); this.noise(0.05, 0.12, 0, 2500); },
+    /* chaque rouleau qui s'arrete joue la note suivante de la gamme de la machine */
+    stop: function (r) { this.tone(150, 0.14, 'sine', 0.2, 0, 60); this.noise(0.05, 0.1, 0, 2500); if (save.sound && r !== undefined) ZMusic.note([0, 2, 4, 5, 7, 9, 11, 12, 14, 16][r] || 0, 0, .16, .6); },
     tick: function () { this.tone(1400 + Math.random() * 300, 0.04, 'square', 0.04); },
     coin: function () { this.tone(1318, 0.09, 'square', 0.07); this.tone(1760, 0.22, 'square', 0.07, 0.08); },
     coin2: function (d) { this.tone(1568, 0.08, 'square', 0.05, d); this.tone(2093, 0.16, 'square', 0.05, d + 0.06); },
-    winSmall: function () { var n = [523, 659, 784]; for (var i = 0; i < n.length; i++) this.tone(n[i], 0.22, 'triangle', 0.16, i * 0.09); },
+    winSmall: function () { if (save.sound && [0, 2, 4, 7].map(function (d, i) { return ZMusic.note(d, i * .09, .34, .8); })[0]) return; var n = [523, 659, 784]; for (var i = 0; i < n.length; i++) this.tone(n[i], 0.22, 'triangle', 0.16, i * 0.09); },
     winMed: function () { var n = [523, 659, 784, 1047, 784, 1047]; for (var i = 0; i < n.length; i++) this.tone(n[i], 0.25, 'triangle', 0.17, i * 0.1); this.coin(); },
     winBig: function () {
       var n = [392, 523, 659, 784, 1047, 1319];
@@ -102,7 +104,7 @@
   var CONF = ['#ff4d4d', '#4dc3ff', '#7dff7d', '#ffd23c', '#ff7bf0', '#ffffff', '#a78bfa'];
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function addCoin(x, y, vx, vy, g) { parts.push({ t: 'coin', x: x, y: y, vx: vx, vy: vy, r: rnd(0, 6.28), vr: rnd(.15, .4), s: rnd(15, 26), g: g || .3 }); }
-  function ensureFx() { if (!raf) raf = requestAnimationFrame(loopFx); }
+  function ensureFx() { if (parts.length > 460) parts.splice(0, parts.length - 460); /* PC modestes */ if (!raf) raf = requestAnimationFrame(loopFx); }
   function coinRain(n) { for (var i = 0; i < n; i++) addCoin(rnd(0, 1280), rnd(-700, -20), rnd(-1, 1), rnd(2, 6), .22); ensureFx(); }
   function burst(x, y, n, power) {
     for (var i = 0; i < n; i++) { var a = rnd(-Math.PI * 0.95, -Math.PI * 0.05), v = rnd(power * .5, power); addCoin(x, y, Math.cos(a) * v, Math.sin(a) * v, .45); }
@@ -112,6 +114,19 @@
     for (var i = 0; i < n; i++)
       parts.push({ t: 'conf', x: rnd(0, 1280), y: rnd(-500, -10), vx: rnd(-2, 2), vy: rnd(1.5, 5), r: rnd(0, 6), vr: rnd(-.3, .3), w: rnd(8, 15), h: rnd(5, 9), c: CONF[Math.floor(Math.random() * CONF.length)], g: .06 });
     ensureFx();
+  }
+  /* fontaine de symboles gagnants et feux d'artifice */
+  var imgCache = {};
+  function symbolFountain(sym, n) {
+    var src = CAB && CLG.byId[sym] ? CLG.byId[sym].img : null, im = null, e = src ? '' : (themeSym(sym) || {}).e || '⭐';
+    if (src) { im = imgCache[src]; if (!im) { im = imgCache[src] = new Image(); im.src = src; } }
+    for (var i = 0; i < n; i++) { var side = i % 2, a = side ? rnd(-2.2, -1.75) : rnd(-1.4, -.95), v = rnd(17, 27); parts.push({ t: 'sym', im: im, e: e, x: side ? 1310 : -30, y: rnd(560, 760), vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(-.5, .5), vr: rnd(-.09, .09), s: rnd(64, 108), g: .5 }); }
+    ensureFx();
+  }
+  function firework(x, y) {
+    var c = CONF[Math.floor(Math.random() * CONF.length)];
+    for (var i = 0; i < 64; i++) { var a = i / 64 * 6.283, v = rnd(5, 10); parts.push({ t: 'fw', c: i % 4 ? c : '#fff', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(45, 75), max: 75, s: rnd(4, 7), g: .09 }); }
+    Snd.noise(.45, .16, 0, 420); ensureFx();
   }
   function sparkles(x, y, n) {
     for (var i = 0; i < n; i++) { var a = rnd(0, 6.28), v = rnd(1, 6); parts.push({ t: 'spark', x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(25, 50), max: 50, s: rnd(6, 14), g: 0 }); }
@@ -140,6 +155,19 @@
           g2.save(); g2.translate(p.x, p.y); g2.rotate(p.r); g2.scale(1, Math.cos(p.r * 2));
           g2.fillStyle = p.c; g2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g2.restore();
         }
+      } else if (p.t === 'sym') {
+        p.r += p.vr;
+        if (p.y < 860) {
+          alive.push(p);
+          g2.save(); g2.translate(p.x, p.y); g2.rotate(p.r);
+          if (p.im) { if (p.im.complete && p.im.naturalWidth) { g2.fillStyle = '#ffd23c'; g2.fillRect(-p.s / 2 - 4, -p.s / 2 - 4, p.s + 8, p.s + 8); g2.drawImage(p.im, -p.s / 2, -p.s / 2, p.s, p.s); } }
+          else if (p.e === '7') { g2.font = 'italic 900 ' + p.s * 1.25 + "px 'Arial Black',Impact,sans-serif"; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineWidth = 9; g2.strokeStyle = '#fff'; g2.strokeText('7', 0, 0); g2.fillStyle = '#f01a24'; g2.fillText('7', 0, 0); }
+          else { g2.font = p.s + "px 'Segoe UI Emoji','Noto Color Emoji',sans-serif"; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(p.e, 0, 0); }
+          g2.restore();
+        }
+      } else if (p.t === 'fw') {
+        p.life--; p.vx *= .965; p.vy *= .965;
+        if (p.life > 0) { alive.push(p); g2.globalAlpha = Math.min(1, p.life / p.max * 1.6); g2.fillStyle = p.c; g2.beginPath(); g2.arc(p.x, p.y, p.s * p.life / p.max + 1, 0, 6.283); g2.fill(); g2.globalAlpha = 1; }
       } else if (p.t === 'spark') {
         p.life--;
         if (p.life > 0) {
@@ -278,7 +306,7 @@
             { duration: dur + 160, fill: 'forwards' });
           curAnims.push(a);
           setTimeout(function () { st.classList.remove('spinning'); }, dur * .8);
-          setTimeout(function () { Snd.stop(); }, dur * .84);
+          setTimeout(function () { Snd.stop(r); }, dur * .84);
           a.onfinish = function () {
             st.innerHTML = ''; st.style.transform = '';
             try { a.cancel(); } catch (e) {}
@@ -352,7 +380,7 @@
     updateBet();
   }
   function syncAuto() { $('spin').classList.toggle('auto', auto); $('autoBtn').classList.toggle('on', auto); }
-  function syncSound() { $('muteBtn').textContent = save.sound ? '🔊' : '🔇'; $('muteBtn').classList.toggle('off', !save.sound); }
+  function syncSound() { ZMusic.enable(save.sound && save.music); $('muteBtn').textContent = save.sound ? '🔊' : '🔇'; $('muteBtn').classList.toggle('off', !save.sound); }
   function syncFast() { $('fastBtn').classList.toggle('on', save.fast); }
   function setHot(on, fast) {
     $('rays').classList.toggle('hot', on);
@@ -370,7 +398,7 @@
       (function f() { if (skip || performance.now() - t0 >= ms) res(); else setTimeout(f, 40); })();
     });
   }
-  function countUp(dur, total, balFrom, toWin) {
+  function countUp(dur, total, balFrom, toWin, onStep) {
     if (save.fast) dur *= .5;
     return new Promise(function (res) {
       var t0 = performance.now(), last = 0;
@@ -378,7 +406,7 @@
         var k = skip ? 1 : Math.min(1, (now - t0) / dur);
         var e = 1 - Math.pow(1 - k, 2), v = Math.round(total * e);
         if (toWin) winEl.textContent = fmt(v);
-        showBalance(balFrom + v);
+        showBalance(balFrom + v); if (onStep) onStep(total * e);
         var amt = $('bannerAmount'); if (amt.dataset.on) amt.textContent = '+' + fmt(v);
         if (now - last > 75 && k < 1) { Snd.tick(); last = now; }
         if (k < 1) requestAnimationFrame(f); else res();
@@ -390,7 +418,7 @@
     var b = $('banner'), amt = $('bannerAmount');
     $('bannerTitle').textContent = title;
     if (amountOn) { amt.dataset.on = '1'; amt.textContent = '+0'; } else { amt.dataset.on = ''; amt.textContent = ''; }
-    b.classList.remove('hide'); void b.offsetWidth; b.classList.add('show');
+    b.classList.remove('hide', 'b1', 'b2', 'b3', 'b4', 'grow'); void b.offsetWidth; b.classList.add('show');
   }
   function hideBanner() {
     var b = $('banner'); if (!b.classList.contains('show')) return;
@@ -470,7 +498,7 @@
     var m = $('modal'); m.innerHTML = html; m.classList.add('on');
   }
   function closeModal() { clearInterval(modalTimer); $('modal').classList.remove('on'); $('modal').innerHTML = ''; }
-  function modalOpen() { return $('modal').classList.contains('on'); }
+  function modalOpen() { return $('modal').classList.contains('on') || ZBonus.isOn(); }
   function bigAmount(n) { return '<div class="big"><span class="coin-ico coin-lg"></span>' + fmt(n) + '</div>'; }
 
   function welcomeModal() {
@@ -529,12 +557,14 @@
     modal('<div class="box"><h2>QUÊTE DU JOUR</h2>' + bigAmount(amt) + '<p>Jour ' + streak + ' d\'affilée ! Plus tu reviens, plus c\'est gros (jusqu\'au jour 7).</p><button class="btn green" id="mOk">RÉCUPÉRER</button></div>');
     $('mOk').onclick = function () { save.dailyLast = today(); save.streak = streak; persist(); closeModal(); updateGifts(); reward(amt, 'QUÊTE DU JOUR'); };
   }
+  function pf() { return LINE_SHARE * ((diffMode === 0 || diffMode === 2) ? 1 : diffMult()); }
+  function px(v) { v *= pf(); return (v < 1 ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10).toString().replace('.', ','); }
   function buildCabPaytable() {
     var rows = '', syms = CLG.byId, ids = Object.keys(syms).sort(function (a, b) { return (syms[b].wild ? 4 : syms[b].scatter ? -1 : syms[b].tier) - (syms[a].wild ? 4 : syms[a].scatter ? -1 : syms[a].tier); });
     ids.forEach(function (id) {
       var s = syms[id], v = '';
-      if (s.scatter) v = '3 = <b>×' + L.SCATTER_PAY[0] + '</b> · 4 = <b>×' + L.SCATTER_PAY[1] + '</b> · 5 = <b>×' + L.SCATTER_PAY[2] + '</b> mise totale<br>+ tours gratuits';
-      else { var parts = []; for (var n = COLS; n >= 2; n--) { var p = CLG.payFor(id, n); if (p > 0) parts.push(n + ' = <b>×' + (Math.round(p * 10) / 10) + '</b>'); } v = parts.join(' · ') + (s.wild ? '<br>JOKER : remplace les autres symboles' : ''); }
+      if (s.scatter) v = '3 = <b>×' + px(L.SCATTER_PAY[0]) + '</b> · 4 = <b>×' + px(L.SCATTER_PAY[1]) + '</b> · 5 = <b>×' + px(L.SCATTER_PAY[2]) + '</b> mise totale<br>+ tours gratuits';
+      else { var parts = []; for (var n = COLS; n >= 2; n--) { var p = CLG.payFor(id, n); if (p > 0) parts.push(n + ' = <b>×' + px(p) + '</b>'); } v = parts.join(' · ') + (s.wild ? '<br>JOKER : remplace les autres symboles' : ''); }
       rows += '<div class="payrow"><span class="s"><img class="payimg" src="' + s.img + '"></span><span class="v">' + s.name + '<br>' + v + '</span></div>';
     });
     return '<div class="payrows">' + rows + '</div>';
@@ -545,18 +575,18 @@
     ['S', 'W', 'B', 'G', 'O', 'L', 'C'].forEach(function (k) {
       var p = L.PAY[k], ts = themeSym(k);
       var sym = (k === 'S' && theme.seven) ? '<span class="s seven">7</span>' : '<span class="s">' + ts.e + '</span>';
-      rows += '<div class="payrow">' + sym + '<span class="v">5 = <b>×' + p[2] + '</b><br>4 = <b>×' + p[1] + '</b> · 3 = <b>×' + p[0] + '</b></span></div>';
+      rows += '<div class="payrow">' + sym + '<span class="v">5 = <b>×' + px(p[2]) + '</b><br>4 = <b>×' + px(p[1]) + '</b> · 3 = <b>×' + px(p[0]) + '</b></span></div>';
     });
     var x = themeSym('X');
-    rows += '<div class="payrow"><span class="s">' + x.e + '</span><span class="v">3 = <b>×' + L.SCATTER_PAY[0] + '</b> · 4 = <b>×' + L.SCATTER_PAY[1] + '</b><br>5 = <b>×' + L.SCATTER_PAY[2] + '</b> mise totale</span></div>';
+    rows += '<div class="payrow"><span class="s">' + x.e + '</span><span class="v">3 = <b>×' + px(L.SCATTER_PAY[0]) + '</b> · 4 = <b>×' + px(L.SCATTER_PAY[1]) + '</b><br>5 = <b>×' + px(L.SCATTER_PAY[2]) + '</b> mise totale</span></div>';
     return '<div class="payrows">' + rows + '</div>';
   }
   function payModal() {
     var w = themeSym('W'), x = themeSym('X');
     modal('<div class="box wide"><h2>TABLEAU DES GAINS</h2>' + buildPaytableHtml() +
-      (CAB ? '<p class="notes">' + lineSet().length + ' lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>3 symboles bonus ou plus : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">FERMER</button></div>' : '') +
+      (CAB ? '<p class="notes">' + lineSet().length + ' lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>3 symboles bonus ou plus : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !<br>Jauge BONUS pleine (' + BON_SPINS + ' tours) : <b>' + ZBonus.GAMES[theme.id].n + '</b></p><button class="btn small2" id="mNo">FERMER</button></div>' : '') +
       (CAB ? '' : '<p class="notes">20 lignes toujours actives, de gauche à droite. Les × se multiplient par ta mise par ligne.<br>' + w.e + ' ' + w.n + ' remplace tous les symboles sauf ' + x.e + ' ' + x.n + '.<br>' +
-      x.e + ' 3 symboles bonus ou plus, n\'importe où : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !</p><button class="btn small2" id="mNo">FERMER</button></div>'));
+      x.e + ' 3 symboles bonus ou plus, n\'importe où : <b>8, 12 ou 20 tours gratuits</b> avec tous les gains de lignes <b>doublés</b> !<br>Jauge BONUS pleine (' + BON_SPINS + ' tours) : <b>' + ZBonus.GAMES[theme.id].n + '</b></p><button class="btn small2" id="mNo">FERMER</button></div>'));
     $('mNo').onclick = closeModal;
   }
   var resetArmed = false;
@@ -564,6 +594,7 @@
     resetArmed = false;
     modal('<div class="box"><h2>MENU</h2><div class="menu-list">' +
       '<button class="btn small2" id="mSnd">SON : ' + (save.sound ? 'OUI' : 'NON') + '</button>' +
+      '<button class="btn small2" id="mMus">MUSIQUE : ' + (save.music ? 'OUI' : 'NON') + '</button>' +
       (mode === 'game' ? '<button class="btn small2" id="mPay">TABLEAU DES GAINS</button>' : '') +
       '<button class="btn small2" id="mFull">PLEIN ÉCRAN</button>' +
       '<button class="btn small2" id="mUpd">VÉRIFIER LES MISES À JOUR</button>' +
@@ -575,6 +606,7 @@
     $('mUpd').onclick = function () { if (window.__zjUpdate) window.__zjUpdate.manual(); };
     $('mForce').onclick = function () { if (window.__zjUpdate) window.__zjUpdate.force(); };
     $('mSnd').onclick = function () { Snd.init(); save.sound = !save.sound; persist(); syncSound(); Snd.click(); menuModal(); };
+    $('mMus').onclick = function () { Snd.init(); save.music = !save.music; persist(); syncSound(); Snd.click(); menuModal(); };
     if ($('mPay')) $('mPay').onclick = payModal;
     $('mFull').onclick = function () {
       try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {}
@@ -589,7 +621,19 @@
 
   /* ---------- Célébration ---------- */
   var TIER_NAMES = ['', 'GROS GAIN', 'MÉGA GAIN', 'SUPER GAIN', 'JACKPOT !!!'];
-  var TIER_DUR = [900, 1900, 2800, 3800, 5200];
+  var TIER_DUR = [900, 3000, 5000, 7400, 11000], TIER_AT = [0, 5, 15, 40, 100];
+  /* la scene des grands gains monte de palier en palier pendant que le compteur defile */
+  var bwT = [];
+  function bwStage(t, sym) {
+    var b = $('bigwin'), bn = $('banner');
+    b.className = 'bigwin on t' + t; void b.offsetWidth; b.classList.add('flash');
+    showBanner(TIER_NAMES[t], true); bn.classList.remove('b1', 'b2', 'b3', 'b4', 'grow'); void bn.offsetWidth; bn.classList.add('grow', 'b' + t);
+    symbolFountain(sym, 10 + t * 8); coinRain(30 + t * 45); if (t >= 2) confetti(50 * t); shake(t >= 3);
+    if (t === 1) Snd.winMed(); else if (t === 2) Snd.winBig(); else Snd.fanfare();
+    if (t >= 3) for (var i = 0; i < (t === 4 ? 16 : 6); i++) bwT.push(setTimeout(function () { firework(rnd(150, 1130), rnd(80, 380)); }, 300 + i * 420));
+    if (t === 4) for (var k = 1; k < 5; k++) bwT.push(setTimeout(function () { symbolFountain(sym, 26); coinRain(110); shake(true); }, k * 1700));
+  }
+  function bwEnd() { bwT.forEach(clearTimeout); bwT = []; $('bigwin').className = 'bigwin'; $('banner').classList.remove('grow'); stage.classList.remove('zoomwin'); ZMusic.duck(false); }
   function tierOf(ratio) { return ratio >= 100 ? 4 : ratio >= 40 ? 3 : ratio >= 15 ? 2 : ratio >= 5 ? 1 : 0; }
 
   async function celebrate(ev, totalBet, isFree, tier) {
@@ -608,25 +652,25 @@
     $('coinsPill').classList.remove('up'); void $('coinsPill').offsetWidth; $('coinsPill').classList.add('up');
 
     if (tier === 0) { Snd.winSmall(); burst(640, 330, 16, 15); }
-    else if (tier === 1) { Snd.winMed(); coinRain(45); setHot(false, true); }
-    else if (tier === 2) { Snd.winBig(); coinRain(100); confetti(60); shake(false); setHot(true); }
-    else if (tier === 3) { Snd.fanfare(); coinRain(170); confetti(120); shake(true); setHot(true); }
     else {
-      Snd.fanfare(); coinRain(260); confetti(160); shake(true); setHot(true);
-      setTimeout(function () { coinRain(200); confetti(100); shake(true); }, 1800);
-      setTimeout(function () { coinRain(200); confetti(100); }, 3400);
+      var bwSym = ev.lineWins.length ? ev.lineWins.slice().sort(function (x, y) { return y.amount - x.amount; })[0].sym : (CAB ? CAB.symbols.filter(function (q) { return q.scatter; })[0].id : 'X');
+      ZMusic.duck(true); setHot(true); stage.classList.add('zoomwin'); bwStage(1, bwSym);
+      var bwNow = 1;
     }
-    if (tier >= 1) showBanner(TIER_NAMES[tier], true);
 
     if (ev.lineWins.length) {
       var w0 = ev.lineWins[0];
       setCap(ev.lineWins.length > 1 ? ev.lineWins.length + ' lignes gagnantes !' : 'Ligne ' + (w0.line + 1) + ' : ' + themeSym(w0.sym).n + ' ×' + w0.count);
     } else setCap((themeSym('X').e || '★') + ' bonus !');
 
-    await countUp(TIER_DUR[tier], ev.total, balFrom, true);
+    await countUp(TIER_DUR[tier], ev.total, balFrom, true, tier ? function (v) {
+      var t = 1; while (t < tier && v / totalBet >= TIER_AT[t + 1]) t++;
+      if (t > bwNow) { bwNow = t; bwStage(t, bwSym); }
+    } : null);
     showBalance(save.balance);
-    await wait(tier === 0 ? 300 : 700);
-    hideBanner(); setHot(false);
+    if (tier) { $('bannerAmount').textContent = '+' + fmt(ev.total); skip = false; }
+    await wait(tier === 0 ? 300 : 900 + tier * 350);
+    hideBanner(); setHot(false); if (tier) bwEnd();
     $('winBox').classList.remove('flash');
 
     if (ev.freeSpins) {
@@ -651,6 +695,26 @@
     }
   }
 
+  /* ---------- Jauge et mini-jeu bonus ----------
+     15 % des gains passent des lignes au bonus : la machine rend autant qu'avant, en plus amusant.
+     Le bonus vaut en moyenne 15 % des mises jouees pendant le remplissage (ponderees par la difficulte). */
+  var BON_SPINS = 40, BON_SHARE = .15, LINE_SHARE = 1 - BON_SHARE, MODE_RTP = [1, 1.18, .96, .82, .66];
+  function gauge() { return save.bon[theme.id] || (save.bon[theme.id] = { n: 0, s: 0 }); }
+  function updateGauge() {
+    if (mode !== 'game') return; var g = gauge(), left = BON_SPINS - g.n;
+    $('gFill').style.width = Math.min(100, g.n / BON_SPINS * 100) + '%'; $('gTxt').textContent = left > 0 ? g.n + ' / ' + BON_SPINS : 'PRÊT !';
+    $('bgauge').classList.toggle('near', left <= 5);
+  }
+  async function runBonus() {
+    var g = gauge(), value = g.s * BON_SHARE, wasAuto = auto;
+    auto = false; syncAuto(); cycleToken++; clearLines(); ZMusic.boost(true);
+    showBanner('BONUS !', false); Snd.fanfare(); confetti(90); shake(false); await sleep(1500); hideBanner();
+    var won = await ZBonus.play({ theme: theme, value: value, fmt: fmt, Snd: Snd, sparkles: sparkles, confetti: confetti, shake: shake });
+    save.bon[theme.id] = { n: 0, s: 0 }; persist(); updateGauge(); ZMusic.boost(false);
+    await reward(won, 'GAIN DU BONUS');
+    auto = wasAuto; syncAuto();
+  }
+
   /* ---------- Un tour ---------- */
   var diffMode = 2, giftSpin = 0;
   function diffMult() { return CAB && CAB.diff ? (CAB.diff[diffMode] || 1) : (Diff.CLASSIC[diffMode] || 1); }
@@ -659,8 +723,9 @@
     if (phase === 'spinning') return;
     if (phase === 'celebrating') { skip = true; wantSpin = true; return; }
     Snd.init();
-    var total = curTotal(), betPer = total / lineSet().length, assisted = diffMode === 0, usedFree = free > 0, isFree = usedFree || assisted;
-    if (!isFree && giftSpin > 0) { giftSpin--; }
+    var total = curTotal(), betPer = total * LINE_SHARE / lineSet().length, assisted = diffMode === 0, usedFree = free > 0, isFree = usedFree || assisted;
+    var gift = !isFree && giftSpin > 0;
+    if (gift) { giftSpin--; }
     else if (!isFree) {
       if (save.balance < total) {
         if (save.balance < TOTAL_BETS[0]) { auto = false; syncAuto(); brokeModal(); return; }
@@ -692,8 +757,10 @@
       }
       freeTotal = 0;
     }
-    afterSpinProgress(ev, tier, total, isFree);
+    if (!usedFree && !gift) { var bg = gauge(); bg.n++; bg.s += total * MODE_RTP[diffMode]; }
+    afterSpinProgress(ev, tier, total, isFree); updateGauge();
     await processRewards();
+    if (free === 0 && gauge().n >= BON_SPINS) await runBonus();
     setPhase('idle'); setCap('gain');
     if (mode !== 'game') return;
     if (save.balance < TOTAL_BETS[0] && free === 0 && giftSpin === 0) { auto = false; syncAuto(); brokeModal(); return; }
@@ -764,19 +831,21 @@
     save.lastGame = t.id; persist();
     applyTheme(t);
     setupGame(t);
-    var bgImg = t.cab ? t.cab.img : t.cabinet;
+    var bgImg = t.cab ? t.cab.img : t.cover;
+    ZMusic.play(t.id);
     $('cabbg').style.backgroundImage = bgImg ? "url('" + bgImg + "')" : '';
     grid = newGrid(); setStatic(grid);
     mode = 'game'; stage.classList.remove('in-lobby'); stage.classList.add('in-game');
     cycleToken++; clearLines(); winEl.textContent = '0'; setCap('gain'); setPhase('idle'); updateBet(); updateFree(); updateMission();
     free = 0; giftSpin = 0; diffMode = 2; updateModeChip();
+    updateGauge();
     chooseMode(function () { if (save.balance < TOTAL_BETS[0] && save.welcome) brokeModal(); });
     var bub = $('bubble'); bub.classList.add('show'); setTimeout(function () { bub.classList.remove('show'); }, 4500);
   }
   function exitGame() {
     if (phase !== 'idle' || free > 0) { toast('Termine ton tour avant de quitter'); return; }
     auto = false; syncAuto(); cycleToken++; clearLines();
-    mode = 'lobby'; stage.classList.remove('in-game'); stage.classList.add('in-lobby'); setupGame(null);
+    mode = 'lobby'; stage.classList.remove('in-game'); stage.classList.add('in-lobby'); setupGame(null); ZMusic.play('salon');
     applyTheme({ name: 'Salon', hue: 262, decor: 'bubble', syms: T.PLAYABLE[0].syms });
     updateBet();
   }
@@ -832,7 +901,7 @@
       if (modalOpen() || mode !== 'game') return;
       onSpinClick();
     }
-    if (e.code === 'Escape' && modalOpen()) closeModal();
+    if (e.code === 'Escape' && modalOpen() && !ZBonus.isOn()) closeModal();
   });
 
   /* ---------- Démarrage : écran de chargement ---------- */
@@ -858,7 +927,7 @@
   }
 
   /* ---------- Initialisation ---------- */
-  buildReels(); buildBulbs();
+  buildReels(); buildBulbs(); ZMusic.play('salon');
   applyTheme({ name: 'Salon', hue: 262, decor: 'bubble', syms: T.PLAYABLE[0].syms });
   grid = newGrid();
   if (save.welcome) while (save.betIdx > 0 && TOTAL_BETS[save.betIdx] > Math.max(save.balance, TOTAL_BETS[0])) save.betIdx--;
@@ -872,7 +941,7 @@
     updateLevel: updateLevel, bigAmount: bigAmount, today: today, SHOP_COOL: SHOP_COOL, DEAL_COOL: DEAL_COOL, mode: function () { return mode; }, $: $
   };
   window.__jackpot = {
-    enter: enterGame, exit: exitGame, spin: doSpin,
+    enter: enterGame, exit: exitGame, spin: doSpin, bonus: runBonus, celebrate: celebrate, fillGauge: function (n) { var g = gauge(); g.n = n; g.s = n * curTotal(); updateGauge(); },
     state: function () { return { phase: phase, free: free, balance: save.balance, mode: mode }; },
     skipSplash: function () { $('splash').style.display = 'none'; }
   };

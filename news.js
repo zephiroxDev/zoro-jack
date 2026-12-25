@@ -1,5 +1,12 @@
 /* Nouveautes affichees une seule fois apres chaque mise a jour. Une entree par version. */
 window.ZJ_NEWS = {
+  '1.2.0': [
+    'Iloan a créé un mini-jeu bonus différent pour chacune des 24 machines : coffres, roue, course, duel, pêche au trésor…',
+    'Iloan a ajouté une jauge BONUS : elle se remplit à chaque tour et lance le mini-jeu au bout de 40 tours.',
+    'Iloan a mis une musique et des sons propres à chaque machine. Pour couper la musique : menu ☰, bouton MUSIQUE.',
+    'Iloan a rendu les gros gains et le JACKPOT bien plus spectaculaires.',
+    'Iloan a aussi fait en sorte que le jeu réessaie tout seul si Internet coupe pendant une mise à jour.'
+  ],
   '1.0.4': [
     'Iloan a rendu la mise à jour automatique : le jeu se remplace tout seul et revient au prochain lancement, sans rien télécharger.',
     'Iloan a ajouté un bouton « Forcer une mise à jour » dans le menu.',
