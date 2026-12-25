@@ -1,5 +1,9 @@
 /* Nouveautes affichees une seule fois apres chaque mise a jour. Une entree par version. */
 window.ZJ_NEWS = {
+  '1.2.2': [
+    'Iloan a rendu les mises à jour entièrement automatiques : même si le jeu reste ouvert, il se met à jour tout seul au salon, jamais pendant une partie.',
+    'Iloan a aussi simplifié le bouton « Forcer une mise à jour » : un seul clic, et le jeu fait le reste.'
+  ],
   '1.2.1': [
     'Iloan a corrigé le solde : même avec des milliards de jetons, le nombre s\u2019affiche en entier.',
     'Iloan a aussi remis en ordre le bouton du cadeau du jour et la fenêtre des nouveautés.'

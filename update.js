@@ -4,7 +4,7 @@
    Pour publier : remplacer download/Zoro Jack.exe et augmenter "version" dans version.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.2.1';
+  var APP_VERSION = '1.2.2';
   var BASE = 'https://raw.githubusercontent.com/zephiroxDev/zoro-jack/main/';
   var DL = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
   var DL_PAGE = 'https://github.com/zephiroxDev/zoro-jack/raw/main/download/Zoro%20Jack.exe';
@@ -19,7 +19,10 @@
     return 0;
   }
   function esc(s) { return String(s).replace(/[<>&]/g, ''); }
-  function native() { return !!(window.Neutralino && window.NL_PORT && window.NL_TOKEN); }
+  function native() { // apres un rechargement de page, le jeton n'est plus que dans sessionStorage
+    var t = window.NL_TOKEN; try { t = t || sessionStorage.getItem('NL_TOKEN'); } catch (e) { }
+    return !!(window.Neutralino && window.NL_PORT && t);
+  }
   function init() { if (ready) return; try { Neutralino.init(); ready = true; } catch (e) { } }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -60,15 +63,16 @@
 
   /* Echec dans l'appli : jamais de telechargement a la main, le jeu reessaie lui-meme. */
   var tries = 0, retryT = 0;
-  function retryScreen(v, why, wait) {
+  function retryScreen(v, why, wait, again) {
     clearInterval(retryT);
     overlay('<h1 style="font-size:34px;margin:0 0 10px">MISE À JOUR</h1>' +
       '<p style="font-size:21px">' + (wait ? 'Petit souci de connexion.<br>Nouvel essai tout seul dans <b id="updSec">' + wait + '</b> s…'
         : 'La mise à jour n\'a pas pu remplacer le jeu.<br>Appuie sur RÉESSAYER. Si ça recommence, appelle Iloan.') + '</p>' +
-      btn('updRetry', 'RÉESSAYER', true) +
+      btn('updRetry', 'RÉESSAYER', true) + (again ? btn('updBack', 'RETOUR AU JEU', false) : '') +
       '<p style="font-size:13px;opacity:.6">' + esc(why || '').slice(0, 200) + '</p>');
-    function go() { clearInterval(retryT); install(v, true); }
+    function go() { clearInterval(retryT); if (again) again(); else install(v, true); }
     document.getElementById('updRetry').onclick = go;
+    if (again) document.getElementById('updBack').onclick = function () { clearInterval(retryT); closeOverlay(); };
     if (wait) retryT = setInterval(function () {
       wait--; var e = document.getElementById('updSec'); if (e) e.textContent = wait;
       if (wait <= 0) go();
@@ -119,18 +123,23 @@
       if (j && j.version && cmp(j.version, APP_VERSION) > 0) install(j.version, false);
     }).catch(function () { /* hors ligne : on laisse jouer */ });
   }
+  /* bouton FORCER : un seul clic, sans question ni telechargement a la main */
   function force() {
-    var z = window.__zj;
-    z.modal('<div class="box"><h2>FORCER UNE MISE À JOUR</h2><p>Télécharger et réinstaller la dernière version, même si tu as déjà la bonne ?</p>' +
-      '<button class="btn green" id="fuGo">OUI</button> <button class="btn grey" id="fuNo">NON</button></div>');
-    document.getElementById('fuNo').onclick = z.closeModal;
-    document.getElementById('fuGo').onclick = function () {
-      z.closeModal();
-      overlay('<h1 style="font-size:30px">VÉRIFICATION…</h1>');
-      fetchVersion().then(function (j) { install(j.version || APP_VERSION, true); })
-        .catch(function (e) { closeOverlay(); blocked = false; z.modal('<div class="box"><h2>MISE À JOUR</h2><p>Impossible de contacter GitHub.<br><small>' + esc(e && e.message || e) + '</small></p><button class="btn green" id="fuOk">OK</button></div>'); document.getElementById('fuOk').onclick = z.closeModal; });
-    };
+    window.__zj.closeModal();
+    overlay('<h1 style="font-size:30px">VÉRIFICATION…</h1>');
+    fetchVersion().then(function (j) { install(j.version || APP_VERSION, true); })
+      .catch(function (e) { retryScreen(APP_VERSION, e && e.message || e, 10, force); });
   }
+  /* jeu laisse ouvert : il cherche une nouvelle version toutes les 10 minutes et l'installe
+     des que le joueur est au salon, jamais au milieu d'une partie */
+  var pending = null;
+  function calm() { var z = window.__zj; return !!z && z.mode() === 'lobby' && !z.modalOpen(); }
+  function watch() {
+    if (blocked || pending || !native()) return;
+    fetchVersion().then(function (j) { if (j && j.version && cmp(j.version, APP_VERSION) > 0) pending = j.version; }).catch(function () { });
+  }
+  setInterval(watch, 10 * 60 * 1000);
+  setInterval(function () { if (pending && !blocked && calm()) { var v = pending; pending = null; install(v, false); } }, 4000);
 
   /* ---------- nouveautes apres une mise a jour ---------- */
   function showNews() {
